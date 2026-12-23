@@ -113,13 +113,21 @@ function pasangTipe(el, h, d, lane) {
 const kartu = () => $$('.teks table, table.kt').forEach(t => { t.classList.add('kt'); const j = $$('thead th', t).map(x => x.textContent); $$('tbody tr', t).forEach(r => [...r.children].forEach((c, i) => c.dataset.j = j[i] || '')) });
 
 /* ---------- beranda ---------- */
-function peta(dalam) {
+/* semak, tembok, dan camp ditulis untuk sisi biru, lalu dicerminkan ke sisi merah menurut garis sungai */
+const cermin = a => a.flatMap(t => [t, t.map((v, i) => t[i % 2 ? i - 1 : i + 1])]);
+const SEMAK = cermin([[14.5, 42], [14.5, 63], [20, 29], [27, 40], [38.5, 47.5], [33, 61.5], [57, 86], [38, 86], [73, 86], [54, 63], [62, 73]]);
+const TEMBOK = cermin([[15, 49, 20, 47], [27, 47, 30, 53], [17, 60, 23, 63], [16, 71, 22, 69], [30, 80, 32, 86], [40, 71, 45, 74], [45, 84, 51, 82], [53, 70, 58, 72], [62, 80, 67, 83]]);
+const CAMP = cermin([[23, 55]]).map(p => [...p, '#8f5fe0']).concat(cermin([[52, 77]]).map(p => [...p, '#ee8a2c']), cermin([[20, 38], [36, 54], [40, 79], [62, 78]]).map(p => [...p, '']), [[42, 42, '#39b7a6'], [58, 58, '#39b7a6']]);
+const hiasan = () => `<g class="hs t" stroke="var(--batu)" stroke-width="2.6" stroke-linecap="round">${TEMBOK.map(([a, b, c, d]) => `<path d="M${a} ${b}L${c} ${d}"/>`).join('')}<g fill="none" stroke-width="1.8"><path d="M3 78.5A13 13 0 0 1 6 78.2M12.5 78.5A13 13 0 0 1 16.5 80.5M20 84.5A13 13 0 0 1 21.8 88M22 94A13 13 0 0 1 21.5 97"/><path d="M78.5 3A13 13 0 0 0 78.2 6M78.5 12.5A13 13 0 0 0 80.5 16.5M84.5 20A13 13 0 0 0 88 21.8M94 22A13 13 0 0 0 97 21.5"/></g></g>
+  <g class="hs s" fill="var(--semak)">${SEMAK.map(([x, y]) => `<g transform="translate(${x} ${y})"><circle cx="-1.5" cy=".5" r="1.7"/><circle cx="1.5" cy=".5" r="1.7"/><circle cy="-.9" r="1.9"/></g>`).join('')}</g>
+  <g class="hs b">${CAMP.map(([x, y, w]) => w ? `<path d="M${x} ${y - 2.6}l2.6 2.6l-2.6 2.6l-2.6 -2.6z" fill="${w}" stroke="#13211f" stroke-width=".5"/>` : `<circle cx="${x}" cy="${y}" r="1.3" fill="var(--redup)"/>`).join('')}</g>`;
+function peta(dalam, lengkap) {
   const dua = p => p.flatMap(([x, y]) => [[x, y, 1], [y, x, 0]]);
   const turret = dua([[9, 74], [9, 54], [9, 34], [20, 80], [30, 70], [40, 60], [28, 91], [48, 91], [68, 91]]);
   return `<svg viewBox="0 0 100 100" role="img" aria-label="Peta Land of Dawn dengan posisi lima role">
   <rect width="100" height="100" fill="var(--tanah)"/><path d="M-4 -4L104 104" stroke="var(--sungai)" stroke-width="13"/>
   <g fill="none" stroke="var(--jalan)" stroke-width="5.5" stroke-linejoin="round"><path d="M9 91V9H91"/><path d="M9 91H91V9"/><path d="M9 91L91 9"/></g>
-  ${turret.map(([x, y, k]) => `<rect x="${x - 1.5}" y="${y - 1.5}" width="3" height="3" fill="${k ? '#257de0' : '#c9383a'}"/>`).join('')}
+  ${lengkap ? hiasan() : ''}${turret.map(([x, y, k]) => `<rect x="${x - 1.5}" y="${y - 1.5}" width="3" height="3" fill="${k ? '#257de0' : '#c9383a'}"/>`).join('')}
   <circle cx="9" cy="91" r="6" fill="#257de0"/><circle cx="91" cy="9" r="6" fill="#c9383a"/>
   ${[[29, 29, 'Turtle'], [71, 71, 'Lord']].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="3" fill="#f4c04e" stroke="#13211f" stroke-width=".6"/><text x="${x}" y="${y + 7}" fill="var(--tinta)">${n}</text>`).join('')}
   ${dalam ?? Object.keys(LANE).map(l => `<g class="unit" data-l="${l}"><circle r="4.6" fill="var(--muka)" stroke="var(--tinta)" stroke-width=".8"/><image href="gambar/lain/lane-${l.toLowerCase()}.webp" x="-3.4" y="-3.4" width="6.8" height="6.8"/></g>`).join('')}</svg>`;
@@ -136,7 +144,7 @@ function beranda() {
   <section class="panel"><h3>Paling sering dipakai</h3><ul class="baris">${urut(h => st(h)[1]).map(h => barisHero(h, num(st(h)[1], 2) + '%', `Win rate ${num(st(h)[0])}%`)).join('')}</ul></section>
   <section class="panel"><h3>Paling sering di-ban</h3><ul class="baris">${urut(h => st(h)[2]).map(h => barisHero(h, num(st(h)[2]) + '%', `Win rate ${num(st(h)[0])}%`)).join('')}</ul></section></div>
   <p class="redup kecil">Cara menghitung skor dan tier dijelaskan di <a href="#/belajar/statistik">Membaca statistik</a>.</p>
-  <h2>Belajar mulai dari mana?</h2><ul class="alur">${[['#/papan', 'Ajarkan di peta', 'Taruh hero, geser posisinya, lalu putar langkahnya.'], ['#/belajar/peta', 'Kenali posisimu', 'Tugas setiap role dan ukuran keberhasilannya.'], ['#/belajar/objektif', 'Hafalkan jadwalnya', 'Kapan Turtle, Lord, dan buff muncul.'], ['#/build', 'Pahami build', 'Fungsi tiap statistik, kapan membelinya, dan simulatornya.'], ['#/latihan', 'Praktikkan', 'Program empat minggu dan jurnal match.']].map(a => `<li><a href="${a[0]}"><b>${a[1]}</b>${a[2]}</a></li>`).join('')}</ul>`;
+  <h2>Belajar mulai dari mana?</h2><ul class="alur">${[['#/papan', 'Ajarkan di peta', 'Taruh hero, geser posisinya, lalu putar langkahnya.'], ['#/kuis', 'Kuis hari ini', 'Lima soal singkat tentang counter, item, dan keputusan.'], ['#/banding', 'Bandingkan dua hero', 'Lihat siapa yang lebih cocok untuk situasimu.'], ['#/belajar/peta', 'Kenali posisimu', 'Tugas setiap role dan ukuran keberhasilannya.'], ['#/belajar/objektif', 'Hafalkan jadwalnya', 'Kapan Turtle, Lord, dan buff muncul.'], ['#/build', 'Pahami build', 'Fungsi tiap statistik, kapan membelinya, dan simulatornya.'], ['#/latihan', 'Praktikkan', 'Program empat minggu dan jurnal match.']].map(a => `<li><a href="${a[0]}"><b>${a[1]}</b>${a[2]}</a></li>`).join('')}</ul>`;
   let f = 0, l = simpan.baca('lane', 'Jungle');
   const segar = () => { const F = MATERI.fase[f];
     $$('.unit').forEach(u => { const [x, y] = F.pos[u.dataset.l]; u.style.transform = `translate(${x}px,${y}px) scale(${u.dataset.l === l ? 1.35 : 1})`; $('circle', u).setAttribute('fill', u.dataset.l === l ? '#f4c04e' : 'var(--muka)') });
@@ -199,7 +207,7 @@ async function halDetail(s) {
   <div class="meter">${['Ketahanan', 'Serangan', 'Efek skill', 'Kesulitan'].map((n, i) => h.u[i] == null ? '' : `<span>${n}</span><i style="--n:${h.u[i]}" role="img" aria-label="${h.u[i]} dari 10"></i>`).join('')}</div></div></div>
   <div class="saring">${pilihRank()}</div><div class="ubin"><div><span>Win rate</span><b>${num(w)}%</b></div><div><span>Pick rate</span><b>${num(p, 2)}%</b><span>sekitar 1 dari ${p ? Math.max(1, Math.round(10 / p)).toLocaleString('id-ID') : '–'} match</span></div><div><span>Ban rate</span><b>${num(b)}%</b></div><div><span>Tren 30 hari</span><b class="${kelas(h.nk[rank])}">${tanda(h.nk[rank] ?? 0)}</b><span>poin win rate</span></div></div>
   ${p < .1 ? '<div class="catat"><p>Hero ini sangat jarang dipakai di rank ini. Angkanya mudah berubah, jadi jangan dijadikan patokan tunggal.</p></div>' : ''}
-  <h2>Cerita dan peran</h2><p class="cerita">${esc(c[0] || 'Cerita hero ini belum ditulis.')}</p>${h.r.map(r => `<p><b>Tugas ${r}:</b> ${MATERI.peran[r] || ''}</p>`).join('')}
+  <p><a class="tombol polos" href="#/banding/${s}">Bandingkan dengan hero lain</a></p><h2>Cerita dan peran</h2><p class="cerita">${esc(c[0] || 'Cerita hero ini belum ditulis.')}</p>${h.r.map(r => `<p><b>Tugas ${r}:</b> ${MATERI.peran[r] || ''}</p>`).join('')}
   ${c[1] ? `<div class="dua"><section class="panel"><h3>Cara memakai ${esc(h.n)}</h3><p>${esc(c[1])}</p></section><section class="panel"><h3>Cara melawan ${esc(h.n)}</h3><p>${esc(c[2])}</p></section></div>` : ''}
   <h2>Counter dan pasangan</h2><p class="redup">Angka menunjukkan perubahan win rate ${esc(h.n)}, dalam poin.</p><div class="tiga"><section class="panel"><h3>Unggul melawan</h3>${hub(h.lwn)}</section><section class="panel"><h3>Lemah melawan</h3>${hub(h.klh)}</section><section class="panel"><h3>Cocok bersama</h3>${hub(h.kwn)}</section></div>
   <h2>Build menurut tipe musuh</h2><p class="redup">Pilih tipe musuh yang paling banyak di tim lawan.</p><div id="tm"></div>
@@ -224,7 +232,7 @@ async function halDetail(s) {
 /* ---------- statistik ---------- */
 const ss = { r: '', l: '', k: 'skor', a: -1 };
 function halStatistik() {
-  isi.innerHTML = `<h1>Statistik hero</h1><p class="pembuka">Bandingkan win rate, pick rate, dan ban rate. Belum terbiasa? Baca dulu <a href="#/belajar/statistik">cara membaca statistik</a>.</p>
+  isi.innerHTML = `<h1>Statistik hero</h1>${anak(ANAK_STAT, 'statistik')}<p class="pembuka">Bandingkan win rate, pick rate, dan ban rate. Belum terbiasa? Baca dulu <a href="#/belajar/statistik">cara membaca statistik</a>.</p>
   <div class="saring">${pilihRank()}${opsi('fr', 'Role', 'Semua role', ROLE.map(r => [r, r]))}${opsi('fl', 'Lane', 'Semua lane', Object.entries(LANE))}</div>
   <section class="panel graf"><h3>Win rate dan pick rate</h3><p class="redup kecil">Kanan berarti populer, atas berarti sering menang. Arahkan atau sentuh titik untuk melihat hero.</p><div id="sb"></div></section><div class="dua" id="nt"></div><h2>Tabel lengkap</h2><div class="gulir" id="tb"></div>`;
   $('#fr').value = ss.r; $('#fl').value = ss.l;
@@ -350,13 +358,108 @@ async function halRencana() {
   if (o) $('#rs').onclick = () => { sim.h = h.s; sim.i = semua.map(x => x[0]).filter(k => item[k]).slice(0, 6); sim.t = TIPE[tp].uji; simpan.tulis('sim', sim); tipe = tp; simpan.tulis('tipe', tp); keSim = true; location.hash = '#/build/' + h.s };
 }
 
+/* ---------- bandingkan dua hero ---------- */
+const bd = simpan.baca('banding', { a: '', b: '' });
+const anak = (daftar, a) => `<div class="pil dwi">${daftar.map(([k, n]) => `<a href="#/${k}" ${k === a ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</div>`;
+const ANAK_STAT = [['statistik', 'Semua hero'], ['banding', 'Bandingkan dua hero']], ANAK_LATIH = [['latihan', 'Program'], ['kuis', 'Kuis harian']];
+function grafikDua(el, A, B, u, v) {
+  if (!u?.length || !v?.length) { el.innerHTML = '<p>Data lama match belum tersedia di rank ini.</p>'; return }
+  const W = 560, HH = 230, L = 44, R = 18, T0 = 16, K = 30, s = [...u, ...v, 50], lo = Math.floor(Math.min(...s) - 1), hi = Math.ceil(Math.max(...s) + 1);
+  const x = i => L + 14 + i * (W - L - R - 28) / (u.length - 1), y = w => T0 + (hi - w) * (HH - T0 - K) / (hi - lo);
+  const grs = (a, k) => `<polyline class="garis ${k}" points="${a.map((w, i) => x(i) + ',' + y(w)).join(' ')}"/>${a.map((w, i) => k ? `<rect class="ttd ${k}" x="${x(i) - 4.5}" y="${y(w) - 4.5}" width="9" height="9"/>` : `<circle class="ttd" cx="${x(i)}" cy="${y(w)}" r="5"/>`).join('')}`;
+  el.innerHTML = `<ul class="kunci"><li><i></i>${esc(A.n)}</li><li><i class="dua2"></i>${esc(B.n)}</li></ul><svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="Win rate menurut lama match. ${esc(A.n)} dari ${num(u[0])}% ke ${num(u.at(-1))}%, ${esc(B.n)} dari ${num(v[0])}% ke ${num(v.at(-1))}%">
+  ${[lo, hi].map(t => `<line class="ks" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L - 7}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`).join('')}<line class="dasar" x1="${L}" x2="${W - R}" y1="${y(50)}" y2="${y(50)}"/><text x="${L - 7}" y="${y(50) + 4}" text-anchor="end">${Math.min(50 - lo, hi - 50) > 1 ? '50%' : ''}</text>
+  ${grs(u, '')}${grs(v, 'dua2')}${u.map((_, i) => `<text x="${x(i)}" y="${HH - 6}" text-anchor="middle">${DURASI[i] || ''}</text>`).join('')}</svg>
+  <details><summary>Lihat angkanya</summary><div class="gulir"><table><thead><tr><th>Menit</th><th class="n">${esc(A.n)}</th><th class="n">${esc(B.n)}</th></tr></thead><tbody>${u.map((w, i) => `<tr><td>${DURASI[i] || ''}</td><td class="n">${num(w)}%</td><td class="n">${num(v[i])}%</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+async function halBanding(p, q) {
+  if (bySlug[p]) bd.a = p; if (bySlug[q] && q !== bd.a) bd.b = q; if (!bySlug[bd.a]) bd.a = ''; if (!bySlug[bd.b] || bd.b === bd.a) bd.b = '';
+  simpan.tulis('banding', bd);
+  const A = bySlug[bd.a], B = bySlug[bd.b], asal = location.hash;
+  let x, y; if (A && B) { try { [x, y] = await Promise.all([muatHero(A.s), muatHero(B.s)]) } catch { isi.innerHTML = '<h1>Data hero gagal dimuat</h1><p>Periksa koneksi, lalu muat ulang halaman.</p>'; return } if (location.hash !== asal) return }
+  const pil = (h, k) => `<button type="button" data-p="${k}" class="calon ${k}">${h ? `<img src="${muka(h)}" alt="" width="72" height="72"><b>${esc(h.n)}</b><small>${h.r.join(', ')}</small>` : `<span class="plus">+</span><b>Pilih hero</b><small>${k === 'a' ? 'Hero pertama' : 'Hero kedua'}</small>`}</button>`;
+  let hasil = '<p class="redup">Pilih dua hero untuk melihat perbandingannya.</p>';
+  if (x) {
+    const s = st(A), t = st(B), u = x.du?.[rank], v = y.du?.[rank], ad = unggul(A, B);
+    const brs = (n, a, b, f, tinggi) => `<tr><td>${n}</td>${[[a, b], [b, a]].map(([m, l]) => `<td class="${tinggi && m != null && l != null && (tinggi > 0 ? m > l : m < l) ? 'menang' : ''}">${m == null ? '–' : f(m)}</td>`).join('')}</tr>`;
+    const pct = d => w => num(w, d) + '%', skala = w => `${num(w, 0)} dari 10`, teks = w => w;
+    const sebab = [[], []], bnd = (a, b, min, f) => { if (a == null || b == null) return; const d = a - b; if (Math.abs(d) >= min) sebab[d > 0 ? 0 : 1].push(f(Math.abs(d))) };
+    bnd(s[0], t[0], 1, d => `Win rate-nya lebih tinggi ${num(d)} poin di ${RANK[rank].replace('Semua', 'semua')}.`);
+    if (u && v) { bnd(u[0], v[0], 1.5, d => `Lebih kuat di match yang selesai cepat, selisih ${num(d)} poin pada 10–12 menit.`); bnd(u.at(-1), v.at(-1), 1.5, d => `Lebih kuat di match panjang, selisih ${num(d)} poin setelah 20 menit.`) }
+    Math.max(A.u[0], B.u[0]) >= 7 && bnd(A.u[0], B.u[0], 2, () => 'Timmu butuh orang yang lebih tahan di depan.'); bnd(A.u[1], B.u[1], 2, () => 'Timmu masih kurang damage.'); bnd(A.u[2], B.u[2], 2, () => 'Timmu butuh efek skill, misalnya CC atau bantuan untuk rekan.');
+    bnd(B.u[3], A.u[3], 2, () => 'Kamu mencari hero yang lebih mudah dipelajari.');
+    const alasan = (h, a) => `<section class="panel"><h3>Pilih ${esc(h.n)} kalau</h3>${a.length ? `<ul>${a.map(z => `<li>${z}</li>`).join('')}</ul>` : '<p>Tidak ada keunggulan yang menonjol dari angka ini. Pilih kalau kamu lebih menguasainya.</p>'}<p><a href="#/hero/${h.s}">Buka halaman ${esc(h.n)}</a></p></section>`;
+    const lemah = h => `<section class="panel"><h3>Lawan tersulit ${esc(h.n)}</h3>${h.klh[rank]?.length ? `<ul class="baris">${h.klh[rank].slice(0, 3).map(([i, w]) => barisHero(H[i], `<span class="${kelas(w)}">${tanda(w)}</span>`)).join('')}</ul>` : '<p>Data belum cukup di rank ini.</p>'}</section>`;
+    hasil = `<div class="saring">${pilihRank()}</div><p class="duel">${ad ? `Saat bertemu langsung, <b>${esc((ad > 0 ? A : B).n)}</b> unggul sekitar ${num(Math.abs(ad))} poin win rate dibanding biasanya.` : 'Keduanya tidak termasuk lawan yang paling menguntungkan atau paling menyulitkan satu sama lain.'}</p>
+    <div class="dua">${alasan(A, sebab[0])}${alasan(B, sebab[1])}</div>
+    <h2>Angka berdampingan</h2><div class="gulir adu"><table><thead><tr><th><span class="lompat">Ukuran</span></th><th>${esc(A.n)}</th><th>${esc(B.n)}</th></tr></thead><tbody>
+    ${brs('Win rate', s[0], t[0], pct(1), 1)}${brs('Pick rate', s[1], t[1], pct(2))}${brs('Ban rate', s[2], t[2], pct(1))}${brs('Tier', tier[rank][A.i], tier[rank][B.i], teks)}${brs('Tren 30 hari', A.nk[rank], B.nk[rank], w => tanda(w) + ' poin')}
+    ${brs('Ketahanan', A.u[0], B.u[0], skala, 1)}${brs('Serangan', A.u[1], B.u[1], skala, 1)}${brs('Efek skill', A.u[2], B.u[2], skala, 1)}${brs('Kesulitan', A.u[3], B.u[3], skala, -1)}${brs('Lane', lanes(A), lanes(B), teks)}${brs('Damage', A.d === 'Mixed' ? 'Campuran' : A.d, B.d === 'Mixed' ? 'Campuran' : B.d, teks)}</tbody></table></div>
+    <p class="redup kecil">Angka tebal lebih baik. Untuk kesulitan, angka kecil lebih baik.${Math.min(s[1], t[1]) < .1 ? ' Salah satu hero sangat jarang dipakai di rank ini, jadi angkanya mudah berubah.' : ''}</p>
+    <h2>Kuat di awal atau di akhir?</h2><section class="panel graf" id="g2"></section>
+    <div class="dua">${lemah(A)}${lemah(B)}</div>`;
+  }
+  isi.innerHTML = `<h1>Bandingkan dua hero</h1>${anak(ANAK_STAT, 'banding')}<p class="pembuka">Bingung memilih? Taruh dua hero berdampingan dan lihat kapan masing-masing lebih cocok.</p><div class="calon2">${pil(A, 'a')}<button type="button" id="tk" aria-label="Tukar posisi" ${A && B ? '' : 'disabled'}>⇄</button>${pil(B, 'b')}</div>${hasil}`;
+  if (x) grafikDua($('#g2'), A, B, x.du?.[rank], y.du?.[rank]);
+  const buka = () => { const t = '#/banding' + (bd.a ? '/' + bd.a + (bd.b ? '/' + bd.b : '') : ''); if (location.hash === t) return halBanding(); history.replaceState(null, '', t); return halBanding() };
+  $$('[data-p]').forEach(e => e.onclick = async () => { const k = e.dataset.p, z = await pilih('Cari hero', daftarHero, [bd.a, bd.b].filter(Boolean)); if (!z || !e.isConnected) return; bd[k] = z; await buka(); $(`[data-p=${k}]`)?.focus({ preventScroll: true }) });
+  $('#tk').onclick = async () => { [bd.a, bd.b] = [bd.b, bd.a]; await buka(); $('#tk')?.focus({ preventScroll: true }) };
+}
+
+/* ---------- kuis ---------- */
+const hariIni = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 };
+const acak = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+const kocok = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+/* Lima soal: dua counter dari statistik, dua item, satu keputusan. Pilihan ke-0 selalu yang benar sebelum diacak. */
+function susunKuis(benih, urut) {
+  const r = acak(benih), K = MATERI.kuis, ambil1 = a => a[urut ? benih % a.length : Math.floor(r() * a.length)];
+  const jelas = H.filter(h => h.k.all?.[1] >= .3 && h.klh.all[0]?.[1] <= -2 && h.lwn.all.filter(x => x[1] >= 1).length >= 2);
+  const gh = h => ({ n: h.n, g: muka(h) }), gi = s => ({ n: item[s].n, g: `gambar/item/${s}.webp` });
+  const counter = kocok(jelas, r).slice(0, 2).map((h, k) => { const [i, v] = h.klh.all[0], mudah = kocok(h.lwn.all.filter(x => x[1] >= 1), r).slice(0, 2);
+    return { j: 'Counter', g: muka(h), t: k ? `Kamu memakai ${h.n}. Musuh mana yang paling perlu diwaspadai?` : `Musuh memilih ${h.n}. Hero mana yang paling menyulitkannya?`, o: [H[i], ...mudah.map(x => H[x[0]])].map(gh), a: `Win rate ${h.n} turun sekitar ${num(-v)} poin saat melawan ${H[i].n}. Sebaliknya, ${h.n} biasanya unggul melawan dua pilihan lainnya.`, h: k ? H[i].s : h.s } });
+  const [t1, o1, a1] = ambil1(K.item.filter(x => x[1].every(s => item[s])));
+  const punya = Object.keys(MATERI.alasan).filter(s => item[s] && item[s].c !== 'Movement'), f = kocok(punya, r)[0], lain = kocok(punya.filter(s => item[s].c !== item[f].c), r).slice(0, 2);
+  const [t2, o2, a2] = ambil1(K.putusan);
+  return [counter[0], { j: 'Item', t: t1, o: o1.map(gi), a: a1 }, counter[1], { j: 'Fungsi item', g: `gambar/item/${f}.webp`, t: `Apa kegunaan utama ${item[f].n}?`, o: [f, ...lain].map(s => ({ n: MATERI.alasan[s] })), a: `${item[f].n}: ${MATERI.alasan[f]}` }, { j: 'Keputusan', t: t2, o: o2.map(n => ({ n })), a: a2 }]
+    .map(s => ({ ...s, u: kocok(s.o.map((_, i) => i), r) }));
+}
+function halKuis(bebas) {
+  const hari = hariIni(), ks = { h: -1, j: [], seri: 0, rekor: 0, t: -9, ...simpan.baca('kuis', {}) };
+  if (ks.h !== hari || !Array.isArray(ks.j)) { ks.h = hari; ks.j = [] }
+  ks.j = ks.j.filter(x => x === 0 || x === 1 || x === 2).slice(0, 5); if (ks.t < hari - 1) ks.seri = 0;
+  const soal = bebas ? susunKuis(Math.floor(Math.random() * 2 ** 31)) : susunKuis(hari, 1), jawab = bebas ? [] : ks.j; let i = jawab.length, buka = false;
+  isi.innerHTML = `<h1>${bebas ? 'Latihan bebas' : 'Kuis harian'}</h1>${anak(ANAK_LATIH, 'kuis')}<p class="pembuka">${bebas ? 'Soal acak sebanyak yang kamu mau. Tidak memengaruhi rentetan harian.' : 'Lima soal baru setiap hari tentang counter, item, dan keputusan di dalam match.'}</p><div class="kuis" id="kq"></div>`;
+  const el = $('#kq'), gbr = o => o.g ? `<img src="${o.g}" alt="" width="44" height="44">` : '';
+  const titik = () => `<ol class="maju" aria-label="Soal ${Math.min(i + 1, 5)} dari 5">${soal.map((_, k) => `<li class="${jawab[k] === 0 ? 'ya' : jawab[k] > 0 ? 'tidak' : k === i ? 'kini' : ''}">${jawab[k] === 0 ? '✓' : jawab[k] > 0 ? '✕' : k + 1}</li>`).join('')}</ol>`;
+  const tampil = fokus => {
+    if (i >= 5) return tamat(fokus);
+    const s = soal[i], p = jawab[i];
+    el.innerHTML = `${titik()}<section class="panel"><div class="tanya">${s.g ? `<img src="${s.g}" alt="" width="60" height="60">` : ''}<div><span class="redup kecil">${s.j}</span><h2 tabindex="-1">${esc(s.t)}</h2></div></div>
+    <div class="opsi">${s.u.map(k => `<button type="button" data-k="${k}" ${buka ? 'disabled' : ''} class="${buka ? k === 0 ? 'ya' : k === p ? 'tidak' : '' : ''}">${gbr(s.o[k])}<span>${esc(s.o[k].n)}${buka && k === 0 ? '<small>Jawaban benar</small>' : buka && k === p ? '<small>Pilihanmu</small>' : ''}</span></button>`).join('')}</div>
+    ${buka ? `<div class="bahas" role="status"><b>${p === 0 ? 'Benar.' : 'Kurang tepat.'}</b> ${esc(s.a)}<span id="lb"></span></div><button type="button" class="utama" id="lj">${i < 4 ? 'Soal berikutnya' : 'Lihat hasil'}</button>` : ''}</section>`;
+    if (buka) { $('#lj').onclick = () => { i++; buka = false; tampil(1) }; $('#lj').focus({ preventScroll: true }); if (s.h) muatHero(s.h).then(d => { const e = $('#lb'); if (e && s === soal[i] && d.c?.[2]) e.innerHTML = ` <span class="tips">Tips melawan ${esc(bySlug[s.h].n)}: ${esc(d.c[2])} <a href="#/hero/${s.h}">Lihat halamannya</a></span>` }).catch(() => {}) }
+    else if (fokus) { $('h2', el).focus({ preventScroll: true }); if (el.getBoundingClientRect().top < 0) el.scrollIntoView() }
+  };
+  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b || buka || i >= 5) return; jawab[i] = +b.dataset.k; buka = true;
+    if (!bebas) { if (jawab.length === 5 && ks.t !== hari) { ks.seri = ks.t === hari - 1 ? ks.seri + 1 : 1; ks.t = hari; ks.rekor = Math.max(ks.rekor, ks.seri) } simpan.tulis('kuis', ks) } tampil() };
+  const tamat = fokus => { const n = jawab.filter(x => x === 0).length;
+    el.innerHTML = `${titik()}<section class="panel"><h2 tabindex="-1">${n} dari 5 benar</h2><p>${n === 5 ? 'Sempurna. Sekarang coba terapkan di match berikutnya.' : n >= 3 ? 'Sudah bagus. Baca lagi pembahasan soal yang meleset di bawah.' : 'Tidak apa-apa. Baca pembahasannya, lalu coba soal lain di latihan bebas.'}</p>
+    ${bebas ? '' : `<div class="ubin tiga3"><div><span>Rentetan</span><b>${ks.seri} hari</b></div><div><span>Rekor</span><b>${ks.rekor} hari</b></div></div><p class="redup kecil">Soal baru muncul setelah tengah malam. Rentetan tersimpan di perangkat ini saja.</p>`}
+    <p><a class="utama tombol" href="#/kuis/bebas" id="lg">${bebas ? 'Main lagi' : 'Latihan bebas'}</a></p></section>
+    <h2>Pembahasan</h2><ol class="ulas">${soal.map((s, k) => `<li><b>${esc(s.t)}</b><span class="${jawab[k] === 0 ? 'baik' : 'buruk'}">${jawab[k] === 0 ? '✓ Benar' : `✕ Kamu memilih: ${esc(s.o[jawab[k]].n)}`}</span><span>Jawaban: ${esc(s.o[0].n)}</span><small>${esc(s.a)}</small></li>`).join('')}</ol>`;
+    $('#lg').onclick = e => { if (bebas) { e.preventDefault(); halKuis(1); scrollTo(0, 0) } }; if (fokus) { scrollTo(0, 0); $('h2', el).focus({ preventScroll: true }) } };
+  tampil();
+}
+
 /* ---------- papan simulasi ---------- */
+const MINION = { exp: ['EXP', [9, 44]], mid: ['Mid', [42, 58]], gold: ['Gold', [56, 91]] };
+const kenal = s => bySlug[s] || (s?.startsWith('~') && MINION[s.slice(1)] ? { mn: 1, n: `Minion ${MINION[s.slice(1)][0]}` } : null);
 const WARNA = { e: '#f4c04e', b: '#4c9bf0', m: '#e8585a' }, MAKS = 12;
 const bulat = v => Math.round(Math.min(98, Math.max(2, v)) * 10) / 10;
 /* data dari tautan atau penyimpanan selalu dibersihkan: hero harus dikenal, angka dibatasi */
 function bersihPapan(o) {
   const u = [], idx = [], ada = new Set(), n = { b: 0, m: 0 }, ttk = a => Array.isArray(a) && Number.isFinite(a[0]) && Number.isFinite(a[1]) ? [bulat(a[0]), bulat(a[1])] : null;
-  (Array.isArray(o?.u) ? o.u : []).forEach((x, i) => { const [t, s] = String(x).split('.'); if ((t === 'b' || t === 'm') && bySlug[s] && !ada.has(s) && n[t] < 5) { ada.add(s); n[t]++; u.push(t + '.' + s); idx.push(i) } });
+  (Array.isArray(o?.u) ? o.u : []).forEach((x, i) => { const [t, s] = String(x).split('.'); const h = kenal(s), id = h?.mn ? t + s : s; if ((t === 'b' || t === 'm') && h && !ada.has(id) && (h.mn || n[t] < 5)) { ada.add(id); if (!h.mn) n[t]++; u.push(t + '.' + s); idx.push(i) } });
   const f = (Array.isArray(o?.f) ? o.f : []).slice(0, MAKS).map(x => ({ p: idx.map(i => ttk(x?.p?.[i]) || [50, 50]), g: (Array.isArray(x?.g) ? x.g : []).filter(Array.isArray).slice(0, 40).flatMap(([j, w, a, z]) => (j === 'p' || j === 'a') && WARNA[w] && ttk(a) && ttk(z) ? [[j, w, ttk(a), ttk(z)]] : []), n: String(x?.n ?? '').slice(0, 200) }));
   return { u, f: f.length ? f : [{ p: idx.map(() => [50, 50]), g: [], n: '' }] };
 }
@@ -372,13 +475,15 @@ function halPapan(kode) {
   isi.innerHTML = `<h1>Papan simulasi</h1>${pindah('papan')}<p class="pembuka">Taruh hero di peta, geser posisinya, lalu simpan sebagai langkah. Putar semua langkah untuk menjelaskan rotasi atau war.</p>
   <div class="papan"><section>
     <div class="alat"><div class="pil" id="pa" role="group" aria-label="Alat">${[['geser', 'Geser'], ['p', 'Panah'], ['a', 'Area']].map(([k, n]) => `<button type="button" data-a="${k}">${n}</button>`).join('')}</div><div class="warna" id="pw" role="group" aria-label="Warna gambar">${[['e', 'Kuning'], ['b', 'Biru'], ['m', 'Merah']].map(([k, n]) => `<button type="button" data-w="${k}" aria-label="${n}" style="--w:${WARNA[k]}"></button>`).join('')}</div><button type="button" id="pu">Urungkan</button></div>
-    <div class="peta lapangan">${peta('<g id="pg0"></g><g id="pg2"></g><g id="pg1"></g>')}</div>
+    <div class="peta lapangan">${peta('<g id="pg0"></g><g id="pg2"></g><g id="pg1"></g>', 1)}</div>
+    <div class="pil lapis" id="pt" role="group" aria-label="Isi peta">${[['s', 'Semak'], ['t', 'Tembok'], ['b', 'Buff dan camp']].map(([k, n]) => `<button type="button" data-t="${k}"><i class="${k}"></i>${n}</button>`).join('')}</div>
     <div class="langkah"><button type="button" class="utama" id="pp"></button><div class="pil" id="pl" role="group" aria-label="Langkah"></div></div>
     <label class="catatan"><span>Catatan <b id="pn"></b></span><textarea id="pc" rows="2" maxlength="200" placeholder="Misalnya: roamer buka vision dulu, jungler menunggu di belakang"></textarea></label>
   </section><section>
     <p id="ps" class="redup" role="status"></p>
-    <div class="panel kawan"><h3>Tim biru</h3><div class="slot" data-t="b"></div></div><div class="panel lawan"><h3>Tim merah</h3><div class="slot" data-t="m"></div></div>
+    <div class="panel kawan"><h3>Tim biru</h3><div class="slot" data-t="b"></div><div class="pil mnn" data-t="b"></div></div><div class="panel lawan"><h3>Tim merah</h3><div class="slot" data-t="m"></div><div class="pil mnn" data-t="m"></div></div>
     <p class="redup kecil">Ketuk hero di daftar untuk menghapusnya dari peta.</p>
+    <details><summary>Arti tanda di peta</summary><p class="kecil">Belah ketupat ungu dan oranye adalah buff. Hijau di sungai adalah Lithowanderer, dan titik kecil adalah camp hutan. Letak semak, tembok, dan camp dibuat sederhana, jadi tidak persis sama dengan peta di game.</p></details>
     <h3>Mulai dari contoh</h3><div class="pil" id="pk">${MATERI.papan.map((x, k) => `<button type="button" data-k="${k}">${x.n}</button>`).join('')}</div>
     <div class="pil"><button type="button" class="utama" id="pb">Bagikan papan</button><button type="button" id="ph">Hapus gambar</button><button type="button" id="px">Kosongkan papan</button></div>
   </section></div>`;
@@ -390,13 +495,14 @@ function halPapan(kode) {
   const gambar = sementara => { G[1].innerHTML = [...pp.f[i].g, ...(sementara ? [sementara] : [])].map(bentuk).join('') };
   const jejak = () => { const s = pp.f[i - 1]; G[0].innerHTML = s ? pp.u.map((x, k) => { const a = s.p[k], z = pp.f[i].p[k]; return Math.hypot(a[0] - z[0], a[1] - z[1]) > 3 ? `<path d="M${a}L${z}" stroke="${WARNA[x[0]]}" stroke-width=".9" stroke-dasharray="1.6 1.6" stroke-opacity=".85"/><circle cx="${a[0]}" cy="${a[1]}" r="1.3" fill="${WARNA[x[0]]}"/>` : '' }).join('') : '' };
   const taruh = () => $$('.pion', svg).forEach((e, k) => { const [x, y] = pp.f[i].p[k]; e.style.transform = `translate(${x}px,${y}px)`; e.classList.toggle('on', pilihan === pp.u[k]) });
-  const pion = () => { G[2].innerHTML = pp.u.map((x, k) => { const [t, s] = x.split('.'), h = bySlug[s]; return `<g class="pion" data-i="${k}" tabindex="0" role="button" aria-label="${esc(h.n)}, tim ${t === 'b' ? 'biru' : 'merah'}"><circle r="6.2" fill="transparent"/><circle class="cc" r="4.9" fill="${t === 'b' ? '#257de0' : '#c9383a'}"/><image href="${muka(h)}" x="-4.2" y="-4.2" width="8.4" height="8.4" clip-path="url(#bdr)"/></g>` }).join('');
-    $$('.papan .slot').forEach(el => { const t = el.dataset.t, a = pp.u.filter(x => x[0] === t); el.innerHTML = Array.from({ length: 5 }, (_, k) => { const h = a[k] && bySlug[a[k].slice(2)]; return h ? `<button type="button" data-h="${a[k]}" aria-label="Hapus ${esc(h.n)}"><img src="${muka(h)}" alt="">${esc(h.n)}</button>` : '<button type="button" aria-label="Tambah hero"><span class="plus">+</span>Tambah</button>' }).join('') }) };
+  const pion = () => { G[2].innerHTML = pp.u.map((x, k) => { const [t, s] = x.split('.'), h = kenal(s); if (h.mn) return `<g class="pion mn" data-i="${k}" tabindex="0" role="button" aria-label="${h.n}, tim ${t === 'b' ? 'biru' : 'merah'}"><circle r="5.4" fill="transparent"/><rect class="cc" x="-4.2" y="-1.9" width="8.4" height="3.8" rx="1.9" fill="${t === 'b' ? '#257de0' : '#c9383a'}"/><g fill="#fff"><circle cx="-2.4" r=".9"/><circle r=".9"/><circle cx="2.4" r=".9"/></g></g>`; return `<g class="pion" data-i="${k}" tabindex="0" role="button" aria-label="${esc(h.n)}, tim ${t === 'b' ? 'biru' : 'merah'}"><circle r="6.2" fill="transparent"/><circle class="cc" r="4.9" fill="${t === 'b' ? '#257de0' : '#c9383a'}"/><image href="${muka(h)}" x="-4.2" y="-4.2" width="8.4" height="8.4" clip-path="url(#bdr)"/></g>` }).join('');
+    $$('.papan .slot').forEach(el => { const t = el.dataset.t, a = pp.u.filter(x => x[0] === t && bySlug[x.slice(2)]); el.innerHTML = Array.from({ length: 5 }, (_, k) => { const h = a[k] && bySlug[a[k].slice(2)]; return h ? `<button type="button" data-h="${a[k]}" aria-label="Hapus ${esc(h.n)}"><img src="${muka(h)}" alt="">${esc(h.n)}</button>` : '<button type="button" aria-label="Tambah hero"><span class="plus">+</span>Tambah</button>' }).join('') }) };
+  const minion = () => $$('.mnn').forEach(el => { const t = el.dataset.t; el.innerHTML = '<span>Minion</span>' + Object.entries(MINION).map(([k, [n]]) => `<button type="button" data-m="${t}.~${k}" aria-pressed="${pp.u.includes(t + '.~' + k)}">${n}</button>`).join('') });
   const kendali = () => { $('#pl').innerHTML = pp.f.map((_, k) => `<button type="button" data-f="${k}" aria-pressed="${k === i}" aria-label="Langkah ${k + 1}">${k + 1}</button>`).join('') + (pp.f.length < MAKS ? '<button type="button" data-f="+">+ Langkah</button>' : '') + (pp.f.length > 1 ? '<button type="button" data-f="-" aria-label="Hapus langkah ini">Hapus</button>' : '');
     $('#pp').textContent = putar ? 'Berhenti' : 'Putar'; $('#pp').disabled = pp.f.length < 2; $('#pn').textContent = `langkah ${i + 1}`; $('#pc').value = pp.f[i].n; $('#pu').disabled = !urung.length };
   const mode = () => { $$('#pa button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === alat)); $$('#pw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === warna)); svg.classList.toggle('gambar', alat !== 'geser') };
   const langkah = k => { i = Math.max(0, Math.min(pp.f.length - 1, k)); taruh(); jejak(); gambar(); kendali() };
-  const semua = () => { pion(); langkah(i); mode() };
+  const semua = () => { pion(); minion(); langkah(i); mode() };
   const henti = () => { if (putar) { clearInterval(putar); putar = 0; kendali() } };
   const titik = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [bulat(q.x), bulat(q.y)] };
 
@@ -429,6 +535,11 @@ function halPapan(kode) {
       const P = MATERI.fase[0].pos, tempat = l => t === 'b' ? P[l] : [P[l][1], P[l][0]], bebas = l => pp.f[0].p.every(a => Math.hypot(a[0] - tempat(l)[0], a[1] - tempat(l)[1]) > 6);
       const l = [...bySlug[s].l, ...Object.keys(P)].find(bebas), q = l ? tempat(l) : [50, 50]; pp.u.push(t + '.' + s); pp.f.forEach(f => f.p.push([...q])) }
     tulis(); semua() });
+  $$('.mnn').forEach(el => el.onclick = e => { const x = e.target.dataset.m; if (!x) return; henti(); rekam(); const k = pp.u.indexOf(x);
+    if (k >= 0) { pp.u.splice(k, 1); pp.f.forEach(f => f.p.splice(k, 1)) } else { const q = MINION[x.slice(3)][1]; pp.u.push(x); pp.f.forEach(f => f.p.push(x[0] === 'b' ? [...q] : [q[1], q[0]])) }
+    tulis(); semua(); $(`[data-m="${x}"]`)?.focus({ preventScroll: true }) });
+  const lapis = { s: 1, t: 1, b: 1, ...simpan.baca('lapis', {}) }, segarLapis = () => $$('#pt button').forEach(b => { const k = b.dataset.t; b.setAttribute('aria-pressed', !!lapis[k]); $$('.hs.' + k, svg).forEach(g => g.style.display = lapis[k] ? '' : 'none') });
+  $('#pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; lapis[b.dataset.t] = lapis[b.dataset.t] ? 0 : 1; simpan.tulis('lapis', lapis); segarLapis() }; segarLapis();
   $('#pk').onclick = e => { const k = e.target.dataset.k; if (k == null) return; henti(); rekam(); pp = bersihPapan(MATERI.papan[k].d); i = 0; tulis(); semua(); kabar('Contoh dibuka. Tekan Putar untuk melihatnya.') };
   $('#ph').onclick = () => { if (!pp.f[i].g.length) return kabar('Belum ada panah atau area di langkah ini.'); rekam(); pp.f[i].g = []; tulis(); gambar(); kendali() };
   $('#px').onclick = () => { henti(); rekam(); pp = bersihPapan(null); i = 0; tulis(); semua(); kabar('Papan dikosongkan. Tekan Urungkan untuk mengembalikannya.') };
@@ -493,7 +604,7 @@ function halBelajar(id) {
 const wilson = (k, n, z = 1.96) => { const p = k / n, d = 1 + z * z / n, c = p + z * z / 2 / n, e = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n); return [(c - e) / d * 100, (c + e) / d * 100] };
 function halLatihan() {
   const cek = simpan.baca('cek', {}), jr = simpan.baca('jurnal', []);
-  isi.innerHTML = `<h1>Latihan</h1><p class="pembuka">Satu kebiasaan per minggu lebih baik daripada mencoba semuanya sekaligus. Progres tersimpan di perangkat ini saja.</p><p id="pg" aria-live="polite"></p>
+  isi.innerHTML = `<h1>Latihan</h1>${anak(ANAK_LATIH, 'latihan')}<p class="pembuka">Satu kebiasaan per minggu lebih baik daripada mencoba semuanya sekaligus. Progres tersimpan di perangkat ini saja.</p><p id="pg" aria-live="polite"></p>
   <div class="dua">${MATERI.latihan.map(([j, t], a) => `<section class="panel"><h3>${j}</h3><ul class="tugas">${t.map(([n, k], i) => `<li><label><input type="checkbox" data-c="${a}-${i}" ${cek[`${a}-${i}`] ? 'checked' : ''}><span><b>${n}</b><small>${k}</small></span></label></li>`).join('')}</ul></section>`).join('')}</div>
   <h2>Jurnal match</h2><section class="panel"><form class="isian" id="fj"><label>Hero<select name="h" required><option value="">Pilih hero</option>${[...H].sort((a, b) => a.n.localeCompare(b.n)).map(h => `<option value="${h.s}">${esc(h.n)}</option>`).join('')}</select></label><label>Hasil<select name="w"><option value="1">Menang</option><option value="0">Kalah</option></select></label><label>Kematian<input name="d" type="number" min="0" max="40" value="3" required inputmode="numeric"></label><label>Pelajaran<input name="c" maxlength="120" placeholder="Misalnya: mati di semak"></label><button class="utama">Simpan match</button></form><div id="jl"></div></section>
   <h2>Kalkulator win rate</h2><section class="panel"><form class="isian" id="fk"><label>Total match<input name="n" type="number" min="1" max="100000" value="200" inputmode="numeric"></label><label>Win rate sekarang (%)<input name="w" type="number" min="0" max="100" step="0.1" value="48" inputmode="decimal"></label><label>Target (%)<input name="t" type="number" min="1" max="99" step="0.1" value="52" inputmode="decimal"></label></form><p class="hasil" id="kh" aria-live="polite"></p></section>`;
@@ -517,17 +628,17 @@ function halLatihan() {
 
 /* ---------- rute ---------- */
 function hilang() { isi.innerHTML = '<h1>Halaman tidak ditemukan</h1><p><a href="#/">Kembali ke beranda</a></p>' }
-const JUDUL = { hero: 'Hero', statistik: 'Statistik', draft: 'Alat bantu draft', rencana: 'Rencana match', papan: 'Papan simulasi', build: 'Build', belajar: 'Belajar', latihan: 'Latihan' };
+const JUDUL = { hero: 'Hero', statistik: 'Statistik', draft: 'Alat bantu draft', rencana: 'Rencana match', papan: 'Papan simulasi', banding: 'Bandingkan dua hero', kuis: 'Kuis harian', build: 'Build', belajar: 'Belajar', latihan: 'Latihan' };
 async function rute(awal) {
   tutupTip(); if (dlg.open) dlg.close();
-  const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
-  $$('.menu a').forEach(e => e.getAttribute('href') === '#/' + (a === 'rencana' || a === 'papan' ? 'draft' : a) ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'));
+  const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/');
+  $$('.menu a').forEach(e => e.getAttribute('href') === '#/' + ({ rencana: 'draft', papan: 'draft', banding: 'statistik', kuis: 'latihan' }[a] || a) ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'));
   document.title = JUDUL[a] ? JUDUL[a] + ' | Galur Legend' : 'Galur Legend';
-  const f = { '': beranda, hero: () => b ? halDetail(b) : halHero(), statistik: halStatistik, draft: halDraft, rencana: halRencana, papan: () => halPapan(b), build: () => halBuild(b), belajar: () => halBelajar(b), latihan: halLatihan }[a];
+  const f = { '': beranda, hero: () => b ? halDetail(b) : halHero(), statistik: halStatistik, draft: halDraft, rencana: halRencana, papan: () => halPapan(b), banding: () => halBanding(b, c), kuis: () => halKuis(b === 'bebas'), build: () => halBuild(b), belajar: () => halBelajar(b), latihan: halLatihan }[a];
   await (f || hilang)();
   if (awal !== true) { scrollTo(0, 0); isi.focus({ preventScroll: true }) }
 }
-isi.addEventListener('change', async e => { if ('rank' in e.target.dataset) { rank = e.target.value; simpan.tulis('rank', rank); const y = scrollY; const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); await (a === 'hero' && b ? halDetail(b) : a === 'hero' ? halHero() : a === 'statistik' ? halStatistik() : a === 'draft' ? halDraft() : a === 'rencana' ? halRencana() : a === 'build' ? halBuild() : beranda()); scrollTo(0, y); $('[data-rank]')?.focus({ preventScroll: true }) } });
+isi.addEventListener('change', async e => { if ('rank' in e.target.dataset) { rank = e.target.value; simpan.tulis('rank', rank); const y = scrollY; const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); await (a === 'hero' && b ? halDetail(b) : a === 'hero' ? halHero() : a === 'statistik' ? halStatistik() : a === 'draft' ? halDraft() : a === 'rencana' ? halRencana() : a === 'banding' ? halBanding() : a === 'build' ? halBuild() : beranda()); scrollTo(0, y); $('[data-rank]')?.focus({ preventScroll: true }) } });
 /* tautan "lompat ke isi" tidak boleh mengubah rute */
 $('.lompat').onclick = e => { e.preventDefault(); isi.focus() };
 addEventListener('hashchange', rute); rute(true);

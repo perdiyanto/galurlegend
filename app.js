@@ -284,32 +284,77 @@ function pickKuat(lane) {
   return rank === 'all' ? a.filter(x => x.n && x.min >= 50 && x.p >= .1).sort((x, y) => y.n - x.n || y.min - x.min) : a.filter(x => tier[rank][x.h.i] === 'S' && st(x.h)[0] >= 50).sort((x, y) => skor[rank][y.h.i] - skor[rank][x.h.i]);
 }
 const MAKSTIM = 5;
+/* Tim dan duo sustain: dipilih dari kenaikan win rate saat bermain bersama, bukan win rate masing-masing. */
+const bagiLane = t => { const r = {}, u = new Set(), c = k => k === t.length || t[k].l.some(l => { if (u.has(l)) return false; u.add(l); r[t[k].s] = l; if (c(k + 1)) return true; u.delete(l); return false }); return c(0) ? r : null };
+const layak = h => st(h)[1] >= .15 && st(h)[0] >= 45, jmlSus = t => t.filter(h => SELALU.has(h.s)).length;
+const pasangan = t => t.flatMap((a, i) => t.slice(i + 1).map(b => [a, b, serasi(a, b)])).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]);
+function duoSustain(larang, lane) {
+  const C = H.filter(h => layak(h) && !larang.has(h.s)), e = [];
+  C.forEach((a, i) => C.slice(i + 1).forEach(b => { const v = serasi(a, b); if (v >= 1 && (SELALU.has(a.s) || SELALU.has(b.s)) && bagiLane([a, b]) && (!lane || a.l.includes(lane) || b.l.includes(lane))) e.push([a, b, v]) }));
+  return e.sort((x, y) => y[2] - x[2]);
+}
+function timSustain(wajib, larang) {
+  if (wajib.length && !bagiLane(wajib)) return [];
+  const C = H.filter(h => layak(h) && !larang.has(h.s) && !wajib.includes(h)), nilai = t => pasangan(t).reduce((s, x) => s + Math.min(5, x[2]), 0) + 2 * Math.min(2, jmlSus(t));
+  let B = wajib.length ? [wajib] : duoSustain(larang).map(x => [x[0], x[1]]);
+  while (B.length && B[0].length < MAKSTIM) {
+    const m = new Map();
+    for (const t of B) for (const h of C) { if (t.includes(h) || !t.some(x => serasi(x, h) > 0)) continue; const u = [...t, h].sort((a, b) => a.i - b.i), k = u.map(x => x.i).join(); if (!m.has(k) && bagiLane(u)) m.set(k, [nilai(u), u]) }
+    B = [...m.values()].sort((a, b) => b[0] - a[0]).slice(0, 250).map(x => x[1]);
+  }
+  const seimbang = t => t.some(h => h.d === 'Physical') && t.some(h => h.d !== 'Physical') && t.some(h => h.r.includes('Tank') || h.u[0] >= 7), hasil = [], pakai = {};
+  for (const t of B.filter(t => jmlSus(t) >= 2 && seimbang(t))) { const baru = t.filter(h => !wajib.includes(h)); if (hasil.every(o => o.filter(h => baru.includes(h)).length <= Math.min(2, baru.length - 1)) && baru.every(h => (pakai[h.s] || 0) < 2)) { hasil.push(t); baru.forEach(h => pakai[h.s] = (pakai[h.s] || 0) + 1) } if (hasil.length === 4) break }
+  return hasil;
+}
+/* urutan masuk war: pembuka, area, garis depan, penghabis, lalu penjaga */
+function urutWar(t, ln) {
+  const buka = [...t].filter(h => h.r.includes('Tank')).sort((a, b) => b.u[2] - a.u[2])[0] || [...t].sort((a, b) => b.u[0] - a.u[0])[0];
+  const peran = h => h === buka ? [0, 'Buka war'] : h.r[0] === 'Support' ? [5, 'Jaga tim setelah war pecah'] : ln[h.s] === 'Gold' ? [4, 'Serang dari jarak aman'] : h.r[0] === 'Mage' ? [1, 'Sambung CC dan damage area'] : h.r[0] === 'Assassin' ? [3, 'Masuk ke core musuh'] : h.r[0] === 'Marksman' ? [4, 'Serang dari jarak aman'] : [2, 'Tahan garis depan'];
+  return t.map(h => [h, ...peran(h)]).sort((a, b) => a[1] - b[1]);
+}
 function halDraft() {
   const slot = (k, n) => `<div class="slot">${Array.from({ length: n }, (_, i) => { const h = bySlug[dr[k][i]]; return h ? `<button type="button" data-k="${k}" data-x="${i}" aria-label="Hapus ${esc(h.n)}"><img src="${muka(h)}" alt="">${esc(h.n)}</button>` : `<button type="button" data-k="${k}" aria-label="Tambah hero"><span class="plus">+</span>Tambah</button>` }).join('')}</div>`;
   isi.innerHTML = `<h1>Alat bantu draft</h1>${pindah('draft')}<p class="pembuka">Masukkan hero musuh dan timmu. Rekomendasi muncul beserta alasannya, supaya kamu belajar polanya.</p>
   <div class="dua"><section class="panel lawan"><h3>Tim musuh</h3>${slot('m', 5)}</section><section class="panel kawan"><h3>Timmu, termasuk dirimu</h3>${slot('t', MAKSTIM)}</section></div>
   <div class="saring">${opsi('dl', 'Posisimu', 'Semua lane', Object.entries(LANE))}${pilihRank()}<button type="button" id="ks">Kosongkan</button></div><div class="dua"><section class="panel"><h3>Rekomendasi pick</h3><div id="rk"></div></section><section class="panel"><h3>Periksa komposisi</h3><div id="kp"></div></section></div>
-  <h2>Pick tier S dengan win rate tinggi</h2><p class="redup" id="tj"></p><div id="ts"></div><div id="kb" role="status" hidden></div>`;
+  <h2>Rekomendasi draft</h2><div class="pil dua3" id="mt" role="group" aria-label="Jenis rekomendasi"><button type="button" data-mt="sustain">Tim sustain yang kompak</button><button type="button" data-mt="s">Tier S</button></div><p class="redup" id="tj"></p><div id="ts"></div><div id="kb" role="status" hidden></div>`;
   $('#dl').value = dr.l;
   const musuh = dr.m.map(s => bySlug[s]), tim = dr.t.map(s => bySlug[s]);
   const tambah = h => { const ada = dr.t.includes(h.s), kosong = !ada && (dr.m.includes(h.s) || dr.t.length >= MAKSTIM); return `<button type="button" class="tb1${ada ? ' ada' : ''}" data-pick="${h.s}" ${ada || kosong ? 'disabled' : ''} aria-label="${ada ? `${esc(h.n)} sudah di timmu` : dr.m.includes(h.s) ? `${esc(h.n)} dipakai musuh` : kosong ? 'Timmu sudah penuh' : `Masukkan ${esc(h.n)} ke timmu`}">${ada ? '✓' : '+'}</button>` };
+  const kombo = h => h.cb?.length ? h.cb.map(x => esc(x)).join(' <span aria-hidden="true">›</span><span class="lompat">, lalu </span> ') : 'Combo belum tercatat';
+  const sustain = () => {
+    const larang = new Set(dr.m), sisa = tim.length < MAKSTIM ? tim : [], cocok = timSustain(sisa, larang), gagal = sisa.length && !cocok.length, T5 = gagal ? timSustain([], larang) : cocok, duo = duoSustain(larang, dr.l).slice(0, 8);
+    $('#tj').textContent = 'Hero yang tahan lama saat war dan saling menguatkan. Dipilih dari kenaikan win rate saat bermain bersama, jadi win rate masing-masing tidak harus tinggi.';
+    const arah = (a, b, v) => { const [x, y] = a.kwn[rank].some(z => z[0] === b.i && z[1] === v) ? [a, b] : [b, a]; return `Win rate ${esc(x.n)} naik dari ${num(st(x)[0])}% menjadi sekitar ${num(st(x)[0] + v)}% bersama ${esc(y.n)}.` };
+    $('#ts').innerHTML = `<h3>${sisa.length && !gagal ? 'Lengkapi timmu' : 'Tim lengkap'}</h3>${gagal ? '<p class="catat">Belum ada tim sustain yang tercatat cocok dengan semua hero di timmu. Ini tim lain yang bisa kamu pakai.</p>' : ''}
+    ${T5.length ? `<div class="dua tms">${T5.map((t, k) => { const ln = bagiLane(t), ps = pasangan(t); return `<section class="panel"><h4>Tim ${k + 1}: ${jmlSus(t)} hero sustain</h4><p class="kecil">${ps.slice(0, 3).map(([a, b, v]) => `<span class="psg">${esc(a.n)} + ${esc(b.n)} <b class="baik">${tanda(v)}</b></span>`).join(' ')}</p>
+      <ol class="war">${urutWar(t, ln).map(([h, , p]) => `<li><img src="${muka(h)}" alt="" width="44" height="44" loading="lazy"><div><a href="#/hero/${h.s}"><b>${esc(h.n)}</b></a> <small>${LANE[ln[h.s]]}</small>${SELALU.has(h.s) ? ' <span class="cap">Sustain</span>' : ''}<p><b>${p}:</b> ${kombo(h)}</p></div>${tambah(h)}</li>`).join('')}</ol>
+      <button type="button" class="utama" data-tim="${t.map(h => h.s).join(',')}">${gagal || tim.length === MAKSTIM ? 'Ganti dengan tim ini' : tim.length ? 'Lengkapi dengan tim ini' : 'Pakai tim ini'}</button></section>` }).join('')}</div>` : '<p>Belum ada tim yang memenuhi syarat di rank ini. Coba rank lain.</p>'}
+    <h3 class="jrk">Duo sustain paling cocok${dr.l ? ` untuk ${LANE[dr.l]}` : ''}</h3>${duo.length ? `<div class="dua tms">${duo.map(([a, b, v]) => `<section class="panel duo"><div class="ps">${[a, b].map(h => `<div><img src="${muka(h)}" alt="" width="32" height="32" loading="lazy"><span><b>${esc(h.n)}</b> <small class="redup">${lanes(h)}</small></span>${tambah(h)}</div>`).join('')}</div><p><b class="baik">${tanda(v)} poin.</b> ${arah(a, b, v)}</p></section>`).join('')}</div>` : '<p>Belum ada duo yang tercatat di rank dan lane ini.</p>'}
+    <p class="redup kecil">Angka adalah tambahan win rate dalam poin untuk pasangan hero di ${RANK[rank].replace('Semua', 'semua')}. Data hanya mencatat enam teman terbaik tiap hero, dan win rate satu tim penuh tidak tersedia. Urutan war adalah saran situs ini berdasarkan role dan combo tiap hero.</p>`;
+  };
   const tabelS = () => {
+    $$('#mt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mt === (dr.mt === 's' ? 's' : 'sustain')));
+    if (dr.mt !== 's') return sustain();
     const a = pickKuat(dr.l), lain = dr.l ? ` untuk ${LANE[dr.l]}` : '';
     $('#tj').textContent = rank === 'all' ? `Hero${lain} yang menang di atas 50% di setiap rank dan masuk tier S di minimal satu rank. Pilih rank di atas untuk melihat semua tier S di rank itu.` : `Hero${lain} yang masuk tier S di ${RANK[rank]} dan menang minimal 50% di rank itu.`;
     $('#ts').innerHTML = a.length ? `<div class="gulir"><table class="ts"><thead><tr><th>Hero</th><th>Win rate tiap rank</th><th>Combo saat war</th><th>Pasangan mematikan</th><th><span class="lompat">Pick</span></th></tr></thead><tbody>${a.map(({ h, n }) => { const ps = h.kwn[rank].filter(x => x[1] > 0).slice(0, 2);
       return `<tr><td class="hr"><a class="h" href="#/hero/${h.s}"><img src="${muka(h)}" alt="" width="44" height="44" loading="lazy"><span><b>${esc(h.n)}</b><small>${lanes(h)}</small><small>${st(h)[2] >= 5 ? `Ban ${num(st(h)[2])}%` : `Tier S di ${n} dari 5 rank`}</small></span></a></td>
       <td class="wr"><ul class="r5">${RANK5.map(r => { const w = h.k[r]?.[0], s = tier[r][h.i] === 'S'; return `<li class="${s ? 's' : ''}${r === rank ? ' kini' : ''}"><span>${r === 'honor' ? 'Honor' : r === 'glory' ? 'Glory' : RANK[r]}</span><b>${w == null ? '–' : num(w)}</b>${s ? '<i>S</i>' : ''}</li>` }).join('')}</ul></td>
-      <td class="cb" data-j="Combo saat war">${h.cb?.length ? h.cb.map(x => esc(x)).join(' <span aria-hidden="true">›</span><span class="lompat">, lalu </span> ') : 'Belum tercatat'}</td>
+      <td class="cb" data-j="Combo saat war">${kombo(h)}</td>
       <td class="ps" data-j="Pasangan mematikan">${ps.map(([i, v]) => `<div><img src="${muka(H[i])}" alt="" width="32" height="32" loading="lazy"><span>${esc(H[i].n)} <b class="baik">${tanda(v)}</b></span>${tambah(H[i])}</div>`).join('') || 'Data belum cukup'}</td><td class="pk">${tambah(h)}</td></tr>` }).join('')}</tbody></table></div>
       <p class="redup kecil">Angka di samping pasangan adalah tambahan win rate dalam poin saat bermain bersama. Kotak emas berarti tier S di rank itu. Win rate tinggi menambah peluang, tetapi tidak menjamin menang.</p>` : `<p>Tidak ada hero${lain} yang memenuhi syarat ini. Coba pilih rank atau lane lain.</p>`;
   };
   /* bagian yang ditekan tetap di tempatnya walau daftar di atasnya memanjang */
-  const masuk = (s, ubah, dari) => { simpan.tulis('draft', dr); const jgk = dari ? `.pk [data-pick="${dari}"]` : '#rk', y = $(jgk)?.getBoundingClientRect().top; halDraft(); const e2 = $(jgk); if (e2 && y != null) scrollBy(0, e2.getBoundingClientRect().top - y); if (!ubah) return; const e = $('#kb'); e.innerHTML = `<span><b>${esc(bySlug[s].n)}</b> masuk ke timmu (${dr.t.length} dari ${MAKSTIM})</span><button type="button">Batalkan</button>`; e.hidden = false; $(`[data-pick="${s}"]`)?.closest('tr,li')?.querySelector('a')?.focus({ preventScroll: true });
-    $('button', e).onclick = () => { dr.t = dr.t.filter(x => x !== s); masuk(s, 0, dari) }; setTimeout(() => { if (e.isConnected) e.hidden = true }, 5000) };
-  isi.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b || b.disabled) return; const s = b.dataset.pick; if (dr.t.length >= MAKSTIM || dr.t.includes(s) || dr.m.includes(s)) return; dr.t.push(s); masuk(s, 1, b.closest('tr')?.querySelector('.pk [data-pick]').dataset.pick) };
+  const masuk = (s, ubah, dari) => { simpan.tulis('draft', dr); const jgk = dari === '#ts' ? '#ts' : dari ? `.pk [data-pick="${dari}"]` : '#rk', y = $(jgk)?.getBoundingClientRect().top; halDraft(); const e2 = $(jgk); if (e2 && y != null) scrollBy(0, e2.getBoundingClientRect().top - y); if (!ubah) return; $(`[data-pick="${s}"]`)?.closest('tr,li')?.querySelector('a')?.focus({ preventScroll: true }); kabari(`<b>${esc(bySlug[s].n)}</b> masuk ke timmu (${dr.t.length} dari ${MAKSTIM})`, () => { dr.t = dr.t.filter(x => x !== s); masuk(s, 0, dari) }) };
+  const kabari = (teks, batal) => { const e = $('#kb'); e.innerHTML = `<span>${teks}</span><button type="button">Batalkan</button>`; e.hidden = false; $('button', e).onclick = batal; setTimeout(() => { if (e.isConnected) e.hidden = true }, 5000) };
+  isi.onclick = e => { const j = e.target.closest('[data-mt]'), k = e.target.closest('[data-tim]');
+    if (j) { dr.mt = j.dataset.mt; simpan.tulis('draft', dr); return tabelS() }
+    if (k) { const lama = [...dr.t], atas = () => { simpan.tulis('draft', dr); halDraft(); $('.kawan').scrollIntoView({ block: 'center' }) }; dr.t = k.dataset.tim.split(','); atas(); return kabari('Tim lengkap sudah dipasang', () => { dr.t = lama; atas() }) }
+    const b = e.target.closest('[data-pick]'); if (!b || b.disabled) return; const s = b.dataset.pick; if (dr.t.length >= MAKSTIM || dr.t.includes(s) || dr.m.includes(s)) return; dr.t.push(s); masuk(s, 1, b.closest('tr')?.querySelector('.pk [data-pick]').dataset.pick || (b.closest('#ts') && '#ts')) };
   const hitung = () => {
     dr.l = $('#dl').value; simpan.tulis('draft', dr); tabelS();
-    if (!musuh.length && !tim.length) { $('#rk').innerHTML = '<p>Tambahkan minimal satu hero, atau mulai dari tabel tier S di bawah.</p>'; $('#kp').innerHTML = '<p>Tambahkan hero timmu untuk memeriksa keseimbangannya.</p>'; return }
+    if (!musuh.length && !tim.length) { $('#rk').innerHTML = '<p>Tambahkan minimal satu hero, atau mulai dari rekomendasi draft di bawah.</p>'; $('#kp').innerHTML = '<p>Tambahkan hero timmu untuk memeriksa keseimbangannya.</p>'; return }
     const isiLane = new Set(tim.filter(h => h.l.length === 1).map(h => h.l[0]));
     const a = dr.t.length >= MAKSTIM ? [] : H.filter(h => !dr.m.includes(h.s) && !dr.t.includes(h.s) && (dr.l ? h.l.includes(dr.l) : h.l.some(l => !isiLane.has(l)))).map(h => {
       const u = musuh.map(m => [m, unggul(h, m)]).filter(x => x[1]), c = tim.map(t => [t, serasi(h, t)]).filter(x => x[1]), [w, p] = st(h);

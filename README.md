@@ -1,4 +1,4 @@
-# Galur Lab
+# Galur Legend
 
 Situs belajar Mobile Legends berbahasa Indonesia: statistik, counter, build, draft, dan papan simulasi.
 

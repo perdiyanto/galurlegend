@@ -208,7 +208,7 @@ async function halDetail(s) {
   ${d.cb.length ? `<h2>Urutan combo</h2><div class="dua">${d.cb.map(x => `<section class="panel"><h3>${x.t === 'laning' ? 'Saat di lane' : x.t === 'teamfight' ? 'Saat war' : 'Combo'}</h3><ol>${x.l.map(n => `<li>${esc(n)}</li>`).join('')}</ol></section>`).join('')}</div>` : ''}
   <h2>Kapan ${esc(h.n)} kuat?</h2><div class="dua"><section class="panel graf"><h3>Win rate menurut lama match</h3><div id="gd"></div></section><section class="panel graf"><h3>Win rate 30 hari terakhir</h3><div id="gr"></div></section></div>
   <p><a class="tombol utama" href="#/build/${s}">Coba build ${esc(h.n)} di simulator</a></p>`;
-  document.title = `${h.n}: counter, build, dan statistik | Galur Lab`;
+  document.title = `${h.n}: counter, build, dan statistik | Galur Legend`;
   const du = d.du[rank]; grafikDurasi($('#gd'), du); d.tr[rank] ? grafikTren($('#gr'), d.tr[rank]) : $('#gr').innerHTML = '<p>Data tren belum tersedia.</p>';
   pasangTipe($('#tm'), h, d);
   let l = ln[0];
@@ -433,7 +433,7 @@ function halPapan(kode) {
   $('#ph').onclick = () => { if (!pp.f[i].g.length) return kabar('Belum ada panah atau area di langkah ini.'); rekam(); pp.f[i].g = []; tulis(); gambar(); kendali() };
   $('#px').onclick = () => { henti(); rekam(); pp = bersihPapan(null); i = 0; tulis(); semua(); kabar('Papan dikosongkan. Tekan Urungkan untuk mengembalikannya.') };
   $('#pb').onclick = async () => { const url = location.href.split('#')[0] + '#/papan/' + kodePapan(pp);
-    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Papan simulasi Galur Lab', url }); else { await navigator.clipboard.writeText(url); kabar('Tautan disalin. Kirim ke temanmu.') } } catch (x) { if (x.name !== 'AbortError') prompt('Salin tautan ini:', url) } };
+    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Papan simulasi Galur Legend', url }); else { await navigator.clipboard.writeText(url); kabar('Tautan disalin. Kirim ke temanmu.') } } catch (x) { if (x.name !== 'AbortError') prompt('Salin tautan ini:', url) } };
   semua();
 }
 
@@ -486,7 +486,7 @@ function halBuild(s) {
 function halBelajar(id) {
   const b = MATERI.bab.find(x => x.id === id) || MATERI.bab[0], n = MATERI.bab[MATERI.bab.indexOf(b) + 1];
   isi.innerHTML = `<h1>Belajar</h1><div class="buku"><nav class="bab" aria-label="Bab">${MATERI.bab.map(x => `<a href="#/belajar/${x.id}" ${x === b ? 'aria-current="page"' : ''}>${x.j}</a>`).join('')}<a href="#/build">Build</a></nav><article class="teks"><h2>${b.j}</h2>${b.h}<p><a class="tombol utama" href="${n ? '#/belajar/' + n.id : '#/latihan'}">Lanjut: ${n ? n.j : 'Latihan'}</a></p></article></div>`;
-  document.title = b.j + ' | Galur Lab'; kartu(); $('.bab [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  document.title = b.j + ' | Galur Legend'; kartu(); $('.bab [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
 /* ---------- latihan ---------- */
@@ -522,7 +522,7 @@ async function rute(awal) {
   tutupTip(); if (dlg.open) dlg.close();
   const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
   $$('.menu a').forEach(e => e.getAttribute('href') === '#/' + (a === 'rencana' || a === 'papan' ? 'draft' : a) ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'));
-  document.title = JUDUL[a] ? JUDUL[a] + ' | Galur Lab' : 'Galur Lab';
+  document.title = JUDUL[a] ? JUDUL[a] + ' | Galur Legend' : 'Galur Legend';
   const f = { '': beranda, hero: () => b ? halDetail(b) : halHero(), statistik: halStatistik, draft: halDraft, rencana: halRencana, papan: () => halPapan(b), build: () => halBuild(b), belajar: () => halBelajar(b), latihan: halLatihan }[a];
   await (f || hilang)();
   if (awal !== true) { scrollTo(0, 0); isi.focus({ preventScroll: true }) }

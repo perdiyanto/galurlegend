@@ -113,7 +113,8 @@ for h in hero:
     daftar.append({'s': s, 'n': h['name'], 'r': h['roles'], 'l': h['lanes'], 'd': 'Physical' if h['damageType'].startswith('Ph') else h['damageType'],
         'u': [h['ratings'][k] for k in ('durability', 'offense', 'abilityEffects', 'difficulty')], 'y': h['year'], 'g': h['region'],
         'st': [st.get(k, 0) for k in ('hp1','hp15','physical_atk1','physical_atk15','physical_def1','physical_def15','magic_def1','magic_def15','movement_spd')],
-        'k': r, 'nk': {k: round(v['winRate'][-1] - v['winRate'][0], 1) for k, v in evo['trends'].get(s, {}).items()}, 'lwn': lawan, 'klh': kalah, 'kwn': kawan})
+        'k': r, 'nk': {k: round(v['winRate'][-1] - v['winRate'][0], 1) for k, v in evo['trends'].get(s, {}).items()}, 'lwn': lawan, 'klh': kalah, 'kwn': kawan,
+        'cb': next((l for t in ('teamfight', None) for x in combo.get(s, []) if t in (None, x['type']) and (l := [y['name'] or 'Basic Attack' for y in x['skills']])), [])})
     sk = []
     for i, x in enumerate(skill.get(s) or skill_en[s]):
         ik = vis['skills'].get(s, {}).get(x['name']); ada = ik and gambar(ik, f'skill/{Path(ik).name}', 64)

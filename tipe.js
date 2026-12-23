@@ -54,3 +54,36 @@ MATERI.papan = [
     { p: [[63, 56], [62, 72], [52, 62], [63, 46], [47, 60], [65, 48], [74, 44], [72, 36], [62, 42], [78, 32]], g: [['a', 'b', [64, 45], [71, 45]]], n: 'Tigreal membuka war. Miya memukul target terdekat, bukan mengejar ke belakang.' },
     { p: [[66, 52], [79, 36], [57, 56], [64, 44], [52, 56], [65, 47], [73, 43], [72, 36], [62, 41], [78, 31]], g: [['p', 'b', [62, 72], [77, 40]]], n: 'Setelah CC musuh terpakai, Ling masuk dari samping ke Beatrix.' }] } }
 ];
+
+/* Skill pembuka combo: [nama skill, jenis, efeknya]. Diperiksa terhadap teks skill di data/hero. */
+MATERI.pembuka = {
+  tigreal: ['Implosion', 'area', 'menarik musuh di sekitar lalu membuat mereka stun 1,8 detik'],
+  atlas: ['Fatal Links', 'area', 'mengikat musuh di sekitar lalu membanting mereka ke satu titik'],
+  khufra: ["Tyrant's Rage", 'area', 'mendorong musuh ke satu arah, dan membuat stun kalau mereka terkena dinding'],
+  minotaur: ['Minoan Fury', 'area', 'memperlambat musuh di sekitar, lalu melempar mereka ke udara 0,8 detik'],
+  gatotkaca: ['Avatar of the Guardian', 'area', 'melompat dan melempar musuh ke udara 1 detik'],
+  lolita: ['Noumenon Blast', 'area', 'membuat musuh di depannya stun sampai 2 detik'],
+  terizla: ['Penalty Zone', 'area', 'melempar musuh ke udara lalu menarik mereka berulang kali'],
+  khaleed: ['Raging Sandstorm', 'area', 'menerjang dan membuat musuh di titik tujuan stun 1 detik'],
+  johnson: ['Full Throttle', 'area', 'menabrak musuh dan membuat mereka stun sampai 1 detik'],
+  carmilla: ['Curse of Blood', 'area', 'menghubungkan musuh, sehingga damage dan CC ke satu hero menyebar ke yang lain'],
+  belerick: ['Wrath of Dryad', 'area', 'memaksa musuh di sekitar menyerangnya selama 1,5 detik'],
+  ruby: ["I'm Offended!", 'area', 'menarik musuh ke arahnya dan membuat mereka stun 0,5 detik'],
+  kaja: ['Divine Binding', 'area', 'menjebak musuh di dalam area selama 2,5 detik'],
+  grock: ['Tectonic Charge', 'area', 'melempar musuh ke udara 1 detik kalau menabrak tembok'],
+  rafaela: ['Holy Baptism', 'area', 'membuat musuh dalam satu garis stun 1,2 detik'],
+  chip: ['Crash Course', 'area', 'menandai musuh, lalu Basic Attack berikutnya membuat mereka stun 0,6 detik'],
+  edith: ['Earth Shatter', 'area', 'melempar musuh di depannya ke udara 0,8 detik'],
+  franco: ['Bloody Hunt', 'kunci', 'mengunci satu hero selama 1,8 detik'],
+  barats: ["Detona's Welcome", 'kunci', 'menelan satu hero selama 1,2 detik lalu meludahkannya'],
+  saber: ['Triple Sweep', 'kunci', 'melempar satu hero ke udara 1,2 detik'],
+  kalea: ['Tsunami Slam', 'kunci', 'menangkap satu hero dan membantingnya ke arah timmu'],
+  jawhead: ['Ejector', 'kunci', 'melempar satu hero ke arah timmu dan membuatnya stun 0,5 detik'],
+  silvanna: ['Imperial Justice', 'kunci', 'menahan satu hero di dalam lingkaran selama 3,5 detik'],
+  hylos: ['Law and Order', 'kunci', 'mendorong satu hero dan membuatnya stun 1 detik'],
+  baxia: ['Baxia-Shield Unity', 'kunci', 'menabrak satu hero dan membuatnya stun 0,8 detik'],
+  selena: ['Abyssal Arrow', 'kunci', 'membuat satu hero stun sampai 2,5 detik kalau ditembakkan dari jauh'],
+  chou: ['The Way of Dragon', 'kunci', 'menendang satu hero keluar dari timnya']
+};
+/* Penyambung dengan damage area, cocok setelah musuh dikumpulkan. Hero lain dianggap penghabis satu target. */
+MATERI.damageArea = ['aurora', 'cecilion', 'chang-e', 'cyclops', 'dori', 'eudora', 'gord', 'ixia', 'kadita', 'kagura', 'kimmy', 'luo-yi', 'lylia', 'nana', 'novaria', 'odette', 'pharsa', 'vale', 'valir', 'vexana', 'xavier', 'yve', 'zetian', 'zhask', 'zhuxin'];

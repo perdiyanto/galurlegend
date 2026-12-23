@@ -306,6 +306,15 @@ function timSustain(wajib, larang) {
   for (const t of B.filter(t => jmlSus(t) >= 2 && seimbang(t))) { const baru = t.filter(h => !wajib.includes(h)); if (hasil.every(o => o.filter(h => baru.includes(h)).length <= Math.min(2, baru.length - 1)) && baru.every(h => (pakai[h.s] || 0) < 2)) { hasil.push(t); baru.forEach(h => pakai[h.s] = (pakai[h.s] || 0) + 1) } if (hasil.length === 4) break }
   return hasil;
 }
+/* Duo combo: hero pertama membuka dengan CC, hero kedua menyambung damage. */
+const JENISCOMBO = { area: ['Kumpulkan lalu ledakkan', 'Tunggu beberapa musuh berdekatan. Damage area masuk saat mereka terkena CC.'], kunci: ['Kunci satu target', 'Pilih core musuh yang salah posisi, lalu habisi sebelum temannya membantu.'] };
+function duoCombo(jenis, larang, lane, tim) {
+  const e = [], ledak = h => MATERI.damageArea.includes(h.s);
+  for (const [s, [, j]] of Object.entries(MATERI.pembuka)) { const a = bySlug[s]; if (!a || !layak(a) || larang.has(s)) continue;
+    for (const b of H) { if (a === b || (j === 'area' && ledak(b) ? 'area' : 'kunci') !== jenis || b.u[1] < 6 || !layak(b) || larang.has(b.s) || !b.r.some(r => ['Mage', 'Marksman', 'Assassin', 'Fighter'].includes(r)) || (lane && !a.l.includes(lane) && !b.l.includes(lane))) continue;
+      const v = serasi(a, b), semua = [...new Set([...tim, a, b])]; if (v >= 1 && bagiLane([a, b]) && (!tim.length || semua.length > tim.length && semua.length <= MAKSTIM && bagiLane(semua))) e.push([a, b, v]) } }
+  const pakai = {}; return e.sort((x, y) => y[2] - x[2]).filter(([a, b]) => { if ((pakai[a.s] || 0) > 1 || (pakai[b.s] || 0) > 1) return false; pakai[a.s] = (pakai[a.s] || 0) + 1; pakai[b.s] = (pakai[b.s] || 0) + 1; return true }).slice(0, 4);
+}
 /* urutan masuk war: pembuka, area, garis depan, penghabis, lalu penjaga */
 function urutWar(t, ln) {
   const buka = [...t].filter(h => h.r.includes('Tank')).sort((a, b) => b.u[2] - a.u[2])[0] || [...t].sort((a, b) => b.u[0] - a.u[0])[0];
@@ -317,15 +326,24 @@ function halDraft() {
   isi.innerHTML = `<h1>Alat bantu draft</h1>${pindah('draft')}<p class="pembuka">Masukkan hero musuh dan timmu. Rekomendasi muncul beserta alasannya, supaya kamu belajar polanya.</p>
   <div class="dua"><section class="panel lawan"><h3>Tim musuh</h3>${slot('m', 5)}</section><section class="panel kawan"><h3>Timmu, termasuk dirimu</h3>${slot('t', MAKSTIM)}</section></div>
   <div class="saring">${opsi('dl', 'Posisimu', 'Semua lane', Object.entries(LANE))}${pilihRank()}<button type="button" id="ks">Kosongkan</button></div><div class="dua"><section class="panel"><h3>Rekomendasi pick</h3><div id="rk"></div></section><section class="panel"><h3>Periksa komposisi</h3><div id="kp"></div></section></div>
-  <h2>Rekomendasi draft</h2><div class="pil dua3" id="mt" role="group" aria-label="Jenis rekomendasi"><button type="button" data-mt="sustain">Tim sustain yang kompak</button><button type="button" data-mt="s">Tier S</button></div><p class="redup" id="tj"></p><div id="ts"></div><div id="kb" role="status" hidden></div>`;
+  <h2>Rekomendasi draft</h2><div class="pil dua3" id="mt" role="group" aria-label="Jenis rekomendasi"><button type="button" data-mt="sustain">Tim sustain</button><button type="button" data-mt="combo">Hero combo</button><button type="button" data-mt="s">Tier S</button></div><p class="redup" id="tj"></p><div id="ts"></div><div id="kb" role="status" hidden></div>`;
   $('#dl').value = dr.l;
   const musuh = dr.m.map(s => bySlug[s]), tim = dr.t.map(s => bySlug[s]);
   const tambah = h => { const ada = dr.t.includes(h.s), kosong = !ada && (dr.m.includes(h.s) || dr.t.length >= MAKSTIM); return `<button type="button" class="tb1${ada ? ' ada' : ''}" data-pick="${h.s}" ${ada || kosong ? 'disabled' : ''} aria-label="${ada ? `${esc(h.n)} sudah di timmu` : dr.m.includes(h.s) ? `${esc(h.n)} dipakai musuh` : kosong ? 'Timmu sudah penuh' : `Masukkan ${esc(h.n)} ke timmu`}">${ada ? '✓' : '+'}</button>` };
   const kombo = h => h.cb?.length ? h.cb.map(x => esc(x)).join(' <span aria-hidden="true">›</span><span class="lompat">, lalu </span> ') : 'Combo belum tercatat';
+  const arah = (a, b, v) => { const [x, y] = a.kwn[rank].some(z => z[0] === b.i && z[1] === v) ? [a, b] : [b, a]; return `Win rate ${esc(x.n)} naik dari ${num(st(x)[0])}% menjadi sekitar ${num(st(x)[0] + v)}% bersama ${esc(y.n)}.` };
+  const combo = () => {
+    const larang = new Set(dr.m), cari = t => Object.keys(JENISCOMBO).map(j => [j, duoCombo(j, larang, dr.l, t)]); let a = cari(tim); const gagal = tim.length && !a.some(x => x[1].length); if (gagal) a = cari([]);
+    $('#tj').textContent = 'Dua hero yang skill-nya saling menyambung: satu membuka dengan CC, satu lagi menghabisi. Dipilih dari pasangan yang win rate-nya naik saat bermain bersama.';
+    const baris = (h, p, isi) => `<li><img src="${muka(h)}" alt="" width="44" height="44" loading="lazy"><div><a href="#/hero/${h.s}"><b>${esc(h.n)}</b></a> <small>${lanes(h)}</small><p><b>${p}:</b> ${isi}</p></div>${tambah(h)}</li>`;
+    $('#ts').innerHTML = `${gagal ? '<p class="catat">Belum ada combo yang tercatat cocok dengan timmu saat ini. Ini combo lain yang bisa kamu pakai.</p>' : ''}${a.map(([j, d]) => `<h3 class="jrk">${JENISCOMBO[j][0]}</h3><p class="redup">${JENISCOMBO[j][1]}</p>${d.length ? `<div class="dua tms">${d.map(([x, y, v]) => `<section class="panel"><h4>${esc(x.n)} + ${esc(y.n)}</h4>
+      <ol class="war">${baris(x, '1. Buka', `${esc(MATERI.pembuka[x.s][0])}, ${MATERI.pembuka[x.s][2]}.`)}${baris(y, '2. Sambung', kombo(y))}</ol><p class="kecil"><b class="baik">${tanda(v)} poin.</b> ${arah(x, y, v)}</p>
+      <button type="button" class="utama" data-combo="1" data-tim="${[...new Set([...(gagal ? [] : dr.t), x.s, y.s])].join(',')}">${gagal ? 'Ganti dengan combo ini' : 'Pakai combo ini'}</button></section>`).join('')}</div>` : `<p>Belum ada combo jenis ini yang tercatat${dr.l ? ` untuk ${LANE[dr.l]}` : ''}. Coba rank atau lane lain.</p>`}`).join('')}
+    <p class="redup kecil">Angka adalah tambahan win rate dalam poin di ${RANK[rank].replace('Semua', 'semua')}. Pasangan skill dan urutannya adalah saran situs ini berdasarkan efek skill, jadi coba dulu di mode Custom atau Classic.</p>`;
+  };
   const sustain = () => {
     const larang = new Set(dr.m), sisa = tim.length < MAKSTIM ? tim : [], cocok = timSustain(sisa, larang), gagal = sisa.length && !cocok.length, T5 = gagal ? timSustain([], larang) : cocok, duo = duoSustain(larang, dr.l).slice(0, 8);
     $('#tj').textContent = 'Hero yang tahan lama saat war dan saling menguatkan. Dipilih dari kenaikan win rate saat bermain bersama, jadi win rate masing-masing tidak harus tinggi.';
-    const arah = (a, b, v) => { const [x, y] = a.kwn[rank].some(z => z[0] === b.i && z[1] === v) ? [a, b] : [b, a]; return `Win rate ${esc(x.n)} naik dari ${num(st(x)[0])}% menjadi sekitar ${num(st(x)[0] + v)}% bersama ${esc(y.n)}.` };
     $('#ts').innerHTML = `<h3>${sisa.length && !gagal ? 'Lengkapi timmu' : 'Tim lengkap'}</h3>${gagal ? '<p class="catat">Belum ada tim sustain yang tercatat cocok dengan semua hero di timmu. Ini tim lain yang bisa kamu pakai.</p>' : ''}
     ${T5.length ? `<div class="dua tms">${T5.map((t, k) => { const ln = bagiLane(t), ps = pasangan(t); return `<section class="panel"><h4>Tim ${k + 1}: ${jmlSus(t)} hero sustain</h4><p class="kecil">${ps.slice(0, 3).map(([a, b, v]) => `<span class="psg">${esc(a.n)} + ${esc(b.n)} <b class="baik">${tanda(v)}</b></span>`).join(' ')}</p>
       <ol class="war">${urutWar(t, ln).map(([h, , p]) => `<li><img src="${muka(h)}" alt="" width="44" height="44" loading="lazy"><div><a href="#/hero/${h.s}"><b>${esc(h.n)}</b></a> <small>${LANE[ln[h.s]]}</small>${SELALU.has(h.s) ? ' <span class="cap">Sustain</span>' : ''}<p><b>${p}:</b> ${kombo(h)}</p></div>${tambah(h)}</li>`).join('')}</ol>
@@ -334,7 +352,8 @@ function halDraft() {
     <p class="redup kecil">Angka adalah tambahan win rate dalam poin untuk pasangan hero di ${RANK[rank].replace('Semua', 'semua')}. Data hanya mencatat enam teman terbaik tiap hero, dan win rate satu tim penuh tidak tersedia. Urutan war adalah saran situs ini berdasarkan role dan combo tiap hero.</p>`;
   };
   const tabelS = () => {
-    $$('#mt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mt === (dr.mt === 's' ? 's' : 'sustain')));
+    $$('#mt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mt === (['s', 'combo'].includes(dr.mt) ? dr.mt : 'sustain')));
+    if (dr.mt === 'combo') return combo();
     if (dr.mt !== 's') return sustain();
     const a = pickKuat(dr.l), lain = dr.l ? ` untuk ${LANE[dr.l]}` : '';
     $('#tj').textContent = rank === 'all' ? `Hero${lain} yang menang di atas 50% di setiap rank dan masuk tier S di minimal satu rank. Pilih rank di atas untuk melihat semua tier S di rank itu.` : `Hero${lain} yang masuk tier S di ${RANK[rank]} dan menang minimal 50% di rank itu.`;
@@ -350,7 +369,7 @@ function halDraft() {
   const kabari = (teks, batal) => { const e = $('#kb'); e.innerHTML = `<span>${teks}</span><button type="button">Batalkan</button>`; e.hidden = false; $('button', e).onclick = batal; setTimeout(() => { if (e.isConnected) e.hidden = true }, 5000) };
   isi.onclick = e => { const j = e.target.closest('[data-mt]'), k = e.target.closest('[data-tim]');
     if (j) { dr.mt = j.dataset.mt; simpan.tulis('draft', dr); return tabelS() }
-    if (k) { const lama = [...dr.t], atas = () => { simpan.tulis('draft', dr); halDraft(); $('.kawan').scrollIntoView({ block: 'center' }) }; dr.t = k.dataset.tim.split(','); atas(); return kabari('Tim lengkap sudah dipasang', () => { dr.t = lama; atas() }) }
+    if (k) { const lama = [...dr.t], atas = () => { simpan.tulis('draft', dr); halDraft(); $('.kawan').scrollIntoView({ block: 'center' }) }; dr.t = k.dataset.tim.split(','); atas(); return kabari(k.dataset.combo ? 'Combo masuk ke timmu' : 'Tim lengkap sudah dipasang', () => { dr.t = lama; atas() }) }
     const b = e.target.closest('[data-pick]'); if (!b || b.disabled) return; const s = b.dataset.pick; if (dr.t.length >= MAKSTIM || dr.t.includes(s) || dr.m.includes(s)) return; dr.t.push(s); masuk(s, 1, b.closest('tr')?.querySelector('.pk [data-pick]').dataset.pick || (b.closest('#ts') && '#ts')) };
   const hitung = () => {
     dr.l = $('#dl').value; simpan.tulis('draft', dr); tabelS();

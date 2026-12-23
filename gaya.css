@@ -2,7 +2,7 @@
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(font/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(font/barlow-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(font/barlow-condensed-latin-700-normal.woff2) format("woff2")}
-:root{color-scheme:light;--latar:#eaf0ee;--muka:#fff;--muka2:#f3f7f5;--tinta:#13211f;--redup:#50625f;--garis:#cfdad7;--aksen:#0f6470;--di-aksen:#fff;--emas:#f4c04e;--baik:#006c3c;--buruk:#b3272b;--seri:#257de0;--kisi:#e2e9e7;--tanah:#c9dccf;--sungai:#9fcbd4;--jalan:#f3ead2;--semak:#5b9a63;--batu:#93a69c;--seri2:#b8500f}
+:root{color-scheme:light;--aksi:#f7600a;--aksi2:#ff7d2e;--di-aksi:#1f0d00;--latar:#eaf0ee;--muka:#fff;--muka2:#f3f7f5;--tinta:#13211f;--redup:#50625f;--garis:#cfdad7;--aksen:#0f6470;--di-aksen:#fff;--emas:#f4c04e;--baik:#006c3c;--buruk:#b3272b;--seri:#257de0;--kisi:#e2e9e7;--tanah:#c9dccf;--sungai:#9fcbd4;--jalan:#f3ead2;--semak:#5b9a63;--batu:#93a69c;--seri2:#b8500f}
 @media(prefers-color-scheme:dark){:root:not([data-tema=terang]){color-scheme:dark;--latar:#0c1514;--muka:#15211f;--muka2:#1b2a27;--tinta:#e9f1ef;--redup:#9fb2ae;--garis:#2c3e3a;--aksen:#6cc9d3;--di-aksen:#0a1b1e;--baik:#5fd08e;--buruk:#ff8f8c;--seri:#338ced;--kisi:#263632;--tanah:#1f3a30;--sungai:#1d4f5b;--jalan:#58553f;--semak:#3f8f57;--batu:#5d7168;--seri2:#ef9250}}
 :root[data-tema=gelap]{color-scheme:dark;--latar:#0c1514;--muka:#15211f;--muka2:#1b2a27;--tinta:#e9f1ef;--redup:#9fb2ae;--garis:#2c3e3a;--aksen:#6cc9d3;--di-aksen:#0a1b1e;--baik:#5fd08e;--buruk:#ff8f8c;--seri:#338ced;--kisi:#263632;--tanah:#1f3a30;--sungai:#1d4f5b;--jalan:#58553f;--semak:#3f8f57;--batu:#5d7168;--seri2:#ef9250}
 *{box-sizing:border-box}
@@ -20,7 +20,7 @@ img{display:block}button,input,select,textarea{font:inherit;color:inherit}
 .menu a:hover{background:var(--muka2)}.menu a[aria-current]{background:var(--aksen);color:var(--di-aksen)}
 button,.tombol{border:1px solid var(--garis);background:var(--muka);border-radius:6px;padding:9px 14px;min-height:42px;cursor:pointer;font-weight:600}
 button:hover{border-color:var(--aksen)}.tema{white-space:nowrap;font-size:.9rem}
-.utama{background:var(--aksen);color:var(--di-aksen);border-color:var(--aksen);text-decoration:none;display:inline-block}
+.utama{background:var(--aksi);color:var(--di-aksi);border-color:var(--aksi);font-weight:700;text-decoration:none;display:inline-block}
 main{max-width:1160px;margin:auto;padding:28px 16px 60px;min-height:70vh}
 .kaki{max-width:1160px;margin:auto;padding:20px 16px 40px;border-top:1px solid var(--garis);color:var(--redup);font-size:.9rem}
 .redup{color:var(--redup)}.kecil{font-size:.88rem}.baik{color:var(--baik)}.buruk{color:var(--buruk)}
@@ -68,7 +68,7 @@ td .h{display:flex;gap:10px;align-items:center;color:inherit;font-weight:600;tex
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--tinta);color:var(--latar);padding:7px 11px;border-radius:6px;font-size:.88rem;max-width:240px;line-height:1.35}#tip b{display:block}
 details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--aksen);padding:4px 0}
 /* draft & pemilih */
-.slot{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.slot button{width:76px;height:92px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:.8rem;line-height:1.1;overflow:hidden}.slot img,.slot .plus{width:48px;height:48px;border-radius:50%}.slot .plus{display:grid;place-items:center;border:2px dashed var(--garis);font-size:1.4rem}
+.slot{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.slot button{width:76px;height:92px;padding:6px 2px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:.8rem;line-height:1.1;overflow:hidden}.slot img,.slot .plus{width:48px;height:48px;border-radius:50%}.slot .plus{display:grid;place-items:center;border:2px dashed var(--aksi);font-size:1.4rem}
 .lawan .slot img{box-shadow:0 0 0 2px var(--buruk)}.kawan .slot img{box-shadow:0 0 0 2px var(--aksen)}
 dialog{border:1px solid var(--garis);border-radius:10px;background:var(--muka);color:var(--tinta);width:min(680px,94vw);height:min(640px,86vh);padding:0}dialog::backdrop{background:#0009}
 dialog .kpl{display:flex;gap:8px;padding:14px;position:sticky;top:0;background:var(--muka);border-bottom:1px solid var(--garis)}dialog .kpl input{flex:1;min-width:0}
@@ -101,11 +101,11 @@ dialog .kpl{display:flex;gap:8px;padding:14px;position:sticky;top:0;background:v
 .pion{cursor:grab;touch-action:none;transition:transform .9s cubic-bezier(.4,0,.2,1);outline:0}.pion.tarik{cursor:grabbing;transition:none}.pion .cc{stroke:#fff;stroke-width:.5}.pion.on .cc,.pion:focus-visible .cc{stroke:#f4c04e;stroke-width:1.3}#pg0,#pg1{pointer-events:none}
 .langkah{display:flex;gap:10px;align-items:flex-start;margin-top:12px}.langkah .pil{margin:0}.langkah .pil button{min-width:42px;min-height:42px}.catatan{display:block;margin-top:12px;color:var(--redup);font-weight:600;font-size:.92rem}.catatan textarea{display:block;width:100%;margin-top:4px;resize:vertical}#ps:empty{display:none}#ps{margin-top:0}
 /* tombol pick dan tabel tier S */
-.tb1{width:42px;height:42px;min-height:42px;padding:0;font:700 1.5rem/1 Barlow,sans-serif;background:var(--aksen);color:var(--di-aksen);border-color:var(--aksen);flex:none}.tb1.ada{background:none;color:var(--baik);border-color:var(--baik);opacity:1;font-size:1.1rem}
+.tb1{width:42px;height:42px;min-height:42px;padding:0;font:700 1.5rem/1 Barlow,sans-serif;background:var(--aksi);color:var(--di-aksi);border-color:var(--aksi);flex:none}.utama:hover:not(:disabled),.tb1:hover:not(:disabled){background:var(--aksi2);border-color:var(--aksi2)}.utama:active:not(:disabled),.tb1:active:not(:disabled){transform:scale(.95)}.tb1.ada{background:none;color:var(--baik);border-color:var(--baik);opacity:1;font-size:1.1rem}
 .bpick li{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:12px;align-items:center}
 .ts td{vertical-align:middle}.ts .h small{display:block;font-weight:400;color:var(--redup);line-height:1.3}.ts .h img{width:44px;height:44px}.ts .cb{font-size:.94rem;min-width:170px}
 .r5{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(50px,1fr));gap:4px;padding:0;margin:0}.r5 li{position:relative;text-align:center;border:1px solid var(--garis);border-radius:5px;padding:4px 2px;line-height:1.25}.r5 span{display:block;font-size:.76rem;color:var(--redup)}.r5 i{display:none}.r5 .s{background:var(--emas);border-color:var(--emas);color:#1f1700}.r5 .s span{color:#3d3000}.r5 .kini{box-shadow:0 0 0 2px var(--tinta)}
-.ps>div{display:flex;align-items:center;gap:8px;white-space:nowrap}.ps>div+div{margin-top:6px}.ps span{flex:1}.ps img{border-radius:50%;width:32px;height:32px}.ps .tb1{width:36px;height:36px;min-height:36px;font-size:1.2rem;background:none;color:var(--aksen)}.ps .tb1.ada{color:var(--baik);font-size:1rem}
+.ps>div{display:flex;align-items:center;gap:8px;white-space:nowrap}.ps>div+div{margin-top:6px}.ps span{flex:1}.ps img{border-radius:50%;width:32px;height:32px}.ps .tb1{width:36px;height:36px;min-height:36px;font-size:1.2rem}.ps .tb1.ada{background:none;color:var(--baik);font-size:1rem}
 #kb{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:20px;display:flex;gap:14px;align-items:center;background:var(--tinta);color:var(--latar);border-radius:8px;padding:8px 8px 8px 16px;width:max-content;max-width:calc(100vw - 24px)}#kb[hidden]{display:none}#kb button{background:none;color:inherit;border-color:currentColor;min-height:38px;padding:5px 12px}
 .plane+.plane{margin-top:20px}.plane h4{font:700 1.2rem/1.2 "Barlow Condensed",sans-serif;margin:0 0 2px}.plane h4 small{font:400 .86rem Barlow,sans-serif;color:var(--redup)}.slot small{color:var(--redup);font-size:.92em}
 /* tim dan duo sustain */

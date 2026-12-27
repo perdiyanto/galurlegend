@@ -16,5 +16,14 @@ const GAME = [
     ukuran: '0,4 MB',
     android: '7',
     foto: ['terkunci/foto-1.jpg', 'terkunci/foto-2.jpg', 'terkunci/foto-3.jpg', 'terkunci/foto-4.jpg']
+  },
+  {
+    nama: 'Ojol Kusut',
+    jenis: 'Simulasi kehidupan 3D',
+    isi: 'Jadi driver ojek online di kota kecil yang ramai. Antar penumpang, makanan, dan paket, lalu pakai penghasilannya untuk bensin, makan, serta modif motor. Bisa juga mancing atau main bareng teman. Sekali buka mengunduh sekitar 40 MB.',
+    sampul: 'ojol-kusut/sampul.jpg',
+    main: 'ojol-kusut/',
+    versi: '1.6.0',
+    foto: ['ojol-kusut/foto-1.jpg', 'ojol-kusut/foto-2.jpg', 'ojol-kusut/foto-3.jpg', 'ojol-kusut/foto-4.jpg']
   }
 ];

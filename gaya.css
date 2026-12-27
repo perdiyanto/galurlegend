@@ -130,7 +130,7 @@ dialog .kpl{display:flex;gap:8px;padding:14px;position:sticky;top:0;background:v
 @media(max-width:720px){
 html{scroll-padding-top:66px}main{padding:18px 14px 40px}.bab{margin:0 -14px;padding:0 14px 6px}main>ol{padding-left:1.4rem}h2{font-size:1.55rem;margin-top:2.1rem}.pembuka{font-size:1.02rem}.cerita{font-size:1.05rem}.panel{padding:14px}
 .atas{padding:7px 14px;padding-top:calc(7px + env(safe-area-inset-top))}.tema{padding:0;width:42px;justify-content:center}.tema span{position:absolute;left:-999px}
-.menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom))}.menu a{flex-direction:column;gap:2px;padding:6px 0 5px;font-size:.76rem;line-height:1.2}.menu .ik{width:23px;height:23px}
+.menu{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom))}.menu a{flex-direction:column;gap:2px;padding:6px 0 5px;font-size:.76rem;line-height:1.2}.menu .ik{width:23px;height:23px}
 body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .tab3{gap:6px}.tab3 button{flex-direction:column;gap:4px;padding:9px 4px;font-size:.88rem}
 .skill{grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:center}.skill img{width:44px;height:44px}.skill>div{display:contents}.skill h3{align-self:end;grid-column:2}.skill img{grid-row:1/3}.skill small{grid-column:2;align-self:start}.skill p{grid-column:1/-1;margin-top:.4rem}
@@ -146,3 +146,6 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 @media(max-width:720px){#kb{bottom:calc(74px + env(safe-area-inset-bottom))}}
 #isi .slot:has(small) button{height:118px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Kartu game Terkunci di beranda */
+.gim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:14px}.gim img{display:block;width:100%;height:auto;border-radius:6px}.gim h3{font-size:1.7rem;margin:0}
+@media(max-width:720px){.gim{grid-template-columns:minmax(0,1fr);gap:14px}}

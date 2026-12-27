@@ -146,6 +146,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 @media(max-width:720px){#kb{bottom:calc(74px + env(safe-area-inset-bottom))}}
 #isi .slot:has(small) button{height:118px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-/* Kartu game Terkunci di beranda */
+/* Kartu game */
+.aksi{display:flex;flex-wrap:wrap;gap:8px}.gim .tombol{text-decoration:none}.gim .tombol:not(.utama){color:inherit}
 .gim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:14px}.gim img{display:block;width:100%;height:auto;border-radius:6px}.gim h3{font-size:1.7rem;margin:0}
-@media(max-width:720px){.gim{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:720px){.gim{grid-template-columns:minmax(0,1fr);gap:14px}.aksi .tombol{flex:1 1 100%;text-align:center}}

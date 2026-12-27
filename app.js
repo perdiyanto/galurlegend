@@ -145,7 +145,7 @@ function beranda() {
   <section class="panel"><h3>Paling sering di-ban</h3><ul class="baris">${urut(h => st(h)[2]).map(h => barisHero(h, num(st(h)[2]) + '%', `Win rate ${num(st(h)[0])}%`)).join('')}</ul></section></div>
   <p class="redup kecil">Cara menghitung skor dan tier dijelaskan di <a href="#/belajar/statistik">Membaca statistik</a>.</p>
   <h2>Belajar mulai dari mana?</h2><ul class="alur">${[['#/papan', 'Ajarkan di peta', 'Taruh hero, geser posisinya, lalu putar langkahnya.'], ['#/kuis', 'Kuis hari ini', 'Lima soal singkat tentang counter, item, dan keputusan.'], ['#/banding', 'Bandingkan dua hero', 'Lihat siapa yang lebih cocok untuk situasimu.'], ['#/belajar/peta', 'Kenali posisimu', 'Tugas setiap role dan ukuran keberhasilannya.'], ['#/belajar/objektif', 'Hafalkan jadwalnya', 'Kapan Turtle, Lord, dan buff muncul.'], ['#/build', 'Pahami build', 'Fungsi tiap statistik, kapan membelinya, dan simulatornya.'], ['#/latihan', 'Praktikkan', 'Program empat minggu dan jurnal match.']].map(a => `<li><a href="${a[0]}"><b>${a[1]}</b>${a[2]}</a></li>`).join('')}</ul>
-  <h2>Istirahat sejenak?</h2><section class="panel gim"><a href="terkunci/"><img src="terkunci/cover.jpg" alt="Tampilan game Terkunci" width="1000" height="600" loading="lazy"></a><div><h3>Terkunci</h3><p>Game escape room dengan 50 ruangan. Cari petunjuk, pecahkan teka-teki, lalu temukan jalan keluarnya.</p><p><a class="tombol utama" href="terkunci/">Mainkan game</a></p></div></section>`;
+  <h2>Game buatan saya</h2>${kartuGame(GAME.slice(0, 3))}<p><a href="#/game">Lihat library game</a></p>`;
   let f = 0, l = simpan.baca('lane', 'Jungle');
   const segar = () => { const F = MATERI.fase[f];
     $$('.unit').forEach(u => { const [x, y] = F.pos[u.dataset.l]; u.style.transform = `translate(${x}px,${y}px) scale(${u.dataset.l === l ? 1.35 : 1})`; $('circle', u).setAttribute('fill', u.dataset.l === l ? '#f4c04e' : 'var(--muka)') });
@@ -728,14 +728,19 @@ function halLatihan() {
 }
 
 /* ---------- rute ---------- */
+const kartuGame = a => a.map(g => `<section class="panel gim">${g.main ? `<a href="${g.main}" tabindex="-1" aria-hidden="true">` : ''}<img src="${g.gambar}" alt="Tampilan game ${esc(g.nama)}" width="1000" height="600" loading="lazy">${g.main ? '</a>' : ''}<div><h3>${esc(g.nama)}</h3><p class="redup">${esc(g.jenis)}</p><p>${esc(g.isi)}</p><p class="aksi">${g.main ? `<a class="tombol utama" href="${g.main}">Main di web</a>` : ''}${g.apk ? `<a class="tombol" href="${g.apk}" download>Unduh APK</a>` : ''}</p>${g.apk ? `<p class="redup kecil">Versi ${esc(g.versi)}, ${esc(g.ukuran)}, untuk Android ${esc(g.android)} ke atas.</p>` : ''}</div></section>`).join('');
+function halGame() {
+  isi.innerHTML = `<h1>Library game</h1><p class="pembuka">Game buatan saya. Mainkan langsung di browser, atau unduh APK untuk dipasang di HP Android.</p>${kartuGame(GAME)}
+  ${GAME.some(g => g.apk) ? '<h2>Cara memasang APK</h2><ol><li>Ketuk <b>Unduh APK</b>, lalu buka berkasnya.</li><li>Kalau diminta, izinkan pemasangan dari browser yang kamu pakai.</li><li>Play Protect bisa menampilkan peringatan karena game ini tidak berasal dari Play Store.</li></ol><p class="redup">Progres di web dan di APK tersimpan terpisah.</p>' : ''}`;
+}
 function hilang() { isi.innerHTML = '<h1>Halaman tidak ditemukan</h1><p><a href="#/">Kembali ke beranda</a></p>' }
-const JUDUL = { hero: 'Hero', statistik: 'Statistik', draft: 'Alat bantu draft', rencana: 'Rencana match', papan: 'Papan simulasi', banding: 'Bandingkan dua hero', kuis: 'Kuis harian', build: 'Build', belajar: 'Belajar', latihan: 'Latihan' };
+const JUDUL = { hero: 'Hero', statistik: 'Statistik', draft: 'Alat bantu draft', rencana: 'Rencana match', papan: 'Papan simulasi', banding: 'Bandingkan dua hero', kuis: 'Kuis harian', build: 'Build', belajar: 'Belajar', latihan: 'Latihan', game: 'Library game' };
 async function rute(awal) {
   tutupTip(); isi.onclick = null; if (dlg.open) dlg.close();
   const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/');
   $$('.menu a').forEach(e => e.getAttribute('href') === '#/' + ({ rencana: 'draft', papan: 'draft', banding: 'statistik', kuis: 'latihan' }[a] || a) ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'));
   document.title = JUDUL[a] ? JUDUL[a] + ' | Galur Legend' : 'Galur Legend';
-  const f = { '': beranda, hero: () => b ? halDetail(b) : halHero(), statistik: halStatistik, draft: halDraft, rencana: halRencana, papan: () => halPapan(b), banding: () => halBanding(b, c), kuis: () => halKuis(b === 'bebas'), build: () => halBuild(b), belajar: () => halBelajar(b), latihan: halLatihan }[a];
+  const f = { '': beranda, hero: () => b ? halDetail(b) : halHero(), statistik: halStatistik, draft: halDraft, rencana: halRencana, papan: () => halPapan(b), banding: () => halBanding(b, c), kuis: () => halKuis(b === 'bebas'), build: () => halBuild(b), belajar: () => halBelajar(b), latihan: halLatihan, game: halGame }[a];
   await (f || hilang)();
   if (awal !== true) { scrollTo(0, 0); isi.focus({ preventScroll: true }) }
 }

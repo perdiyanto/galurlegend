@@ -1,17 +1,20 @@
-/* Daftar game di halaman #/game dan beranda. Yang paling atas tampil paling dulu.
-   Menambah game: taruh foldernya di situs ini (contoh: terkunci/), lalu tambah satu entri di bawah.
-   main  = alamat untuk dimainkan di web (boleh dikosongkan kalau hanya ada APK)
-   apk   = berkas .apk (boleh dikosongkan kalau hanya bisa dimainkan di web) */
+/* DAFTAR GAME. Game paling atas tampil besar di bagian depan.
+   Menambah game: 1) taruh folder gamenya di situs ini, 2) salin satu entri { ... } di bawah dan ubah isinya.
+   sampul  gambar sampul, kira-kira 16:15
+   main    alamat untuk dimainkan di web (hapus barisnya kalau hanya ada APK)
+   apk     berkas .apk (hapus barisnya kalau hanya bisa dimainkan di web)
+   foto    gambar layar HP, boleh kosong: [] */
 const GAME = [
   {
     nama: 'Terkunci',
     jenis: 'Escape room',
-    isi: 'Cari petunjuk, pecahkan teka-teki, lalu temukan jalan keluar dari 50 ruangan yang ceritanya saling bersambung.',
-    gambar: 'terkunci/cover.jpg',
+    isi: 'Kamu terbangun di kamar yang terkunci. Cari petunjuk, gabungkan barang, dan pecahkan teka-teki untuk keluar dari 50 ruangan yang ceritanya saling bersambung.',
+    sampul: 'terkunci/sampul.jpg',
     main: 'terkunci/',
     apk: 'terkunci/Terkunci-1.1.apk',
     versi: '1.1',
     ukuran: '0,4 MB',
-    android: '7'
+    android: '7',
+    foto: ['terkunci/foto-1.jpg', 'terkunci/foto-2.jpg', 'terkunci/foto-3.jpg', 'terkunci/foto-4.jpg']
   }
 ];

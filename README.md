@@ -1,11 +1,13 @@
 # Galur Legend
 
-Situs belajar Mobile Legends berbahasa Indonesia: statistik, counter, build, draft, dan papan simulasi.
+Library game buatan sendiri: https://galurlegend.online
 
-- Situs statis tanpa proses build. Buka `index.html` lewat server lokal: `python3 -m http.server`.
-- Statistik diperbarui otomatis setiap Selasa lewat `.github/workflows/perbarui-statistik-ml.yml`.
-- Cerita dan tips hero ditulis manual di `alat/catatan-hero.txt`.
-- Library game (`#/game`) dibaca dari `game.js`. Untuk menambah game, taruh folder gamenya (dan berkas .apk-nya) di sini, lalu tambah satu entri di `game.js`.
-- Data diolah dari [MLBBDex](https://github.com/achedon12/mlbb) (lisensi MIT, lihat `data/LISENSI-mlbbdex.txt`).
+- Situs statis tanpa proses build. Buka lewat server lokal: `python3 -m http.server`.
+- Daftar game dibaca dari `game.js`.
 
-Situs penggemar, tidak berafiliasi dengan Moonton. Nama, gambar hero, dan item adalah milik Moonton.
+## Menambah game
+
+1. Taruh folder gamenya di sini, misalnya `nama-game/`, berisi `index.html`, gambar sampul, dan berkas `.apk` kalau ada.
+2. Tambah satu entri di `game.js`. Penjelasan tiap baris ada di bagian atas berkas itu.
+
+Isi lama situs ini (belajar Mobile Legends) masih ada di riwayat Git, terakhir di commit `7cea459`.

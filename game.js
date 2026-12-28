@@ -25,5 +25,14 @@ const GAME = [
     main: 'ojol-kusut/',
     versi: '1.6.0',
     foto: ['ojol-kusut/foto-1.jpg', 'ojol-kusut/foto-2.jpg', 'ojol-kusut/foto-3.jpg', 'ojol-kusut/foto-4.jpg']
+  },
+  {
+    nama: 'Monster Scooter Rush',
+    jenis: 'Balapan arcade 3D',
+    isi: 'Kayuh skutermu dan balapan 3 lap melawan lima monster lain di tiga arena. Pakai item, Skill, dan Ultimate untuk menyalip, lalu kumpulkan koin untuk membuka monster serta skuter baru.',
+    sampul: 'monster-scooter-rush/sampul.jpg',
+    main: 'monster-scooter-rush/',
+    versi: '0.12.1',
+    foto: ['monster-scooter-rush/foto-1.jpg', 'monster-scooter-rush/foto-2.jpg', 'monster-scooter-rush/foto-3.jpg', 'monster-scooter-rush/foto-4.jpg']
   }
 ];

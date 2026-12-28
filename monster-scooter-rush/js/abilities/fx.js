@@ -1,0 +1,84 @@
+// Efek visual kemampuan. Hemat untuk HP: partikel menumpang sistem sprite bersama (vfx/sprites.js), satu InstancedMesh per jenis jejak, sisanya mesh kecil yang dipakai ulang.
+import * as THREE from '../../vendor/three.module.min.js';
+import { EFFECTS } from './config.js';
+import { shell } from '../vfx/shells.js';
+import { START, LOOP, END, HITFX } from './looks.js';
+const { sin, cos, min, max, random, PI, hypot, atan2 } = Math, TAU = PI * 2;
+const LOOK = { // warna partikel & bentuk aura tiap monster
+  blobby: { c: ['#5fe6a4', '#16b8a6', '#c9ffe0'], main: '#3fdc9c' }, flamo: { c: ['#ff5a1f', '#ffb020', '#ffe97a'], main: '#ff7a1f' }, frosty: { c: ['#ffffff', '#a9e6ff', '#5cc4f5'], main: '#8fdcff' },
+  rocky: { c: ['#8d8a9c', '#b59a74', '#6f6a7e'], main: '#c9a878' }, zappy: { c: ['#fff27a', '#ffd21f', '#7df3ff'], main: '#ffe14d' }, shadow: { c: ['#5b2fb8', '#9a63ff', '#2a1458'], main: '#7a3fe0' },
+};
+const basic = (color, opacity = 1, more) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, toneMapped: false, ...more });
+function blobShape(seed, bumps, amp) { const p = []; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, r = 1 - amp + amp * sin(a * bumps + seed) * sin(a * 2 + seed); p.push(new THREE.Vector2(cos(a) * r, sin(a) * r)); } return new THREE.ShapeGeometry(new THREE.Shape(p)).rotateX(-PI / 2); }
+// genangan: tengah terang, tepi pekat, sedikit bintik
+const TONE = { slime: ['#8ff0c4', '#2fcf90', '#129a68'], fire: ['#fff0a0', '#ffa42c', '#e0390c'], ice: ['#ffffff', '#c4efff', '#74c8f0'] };
+function tone(g0, kind) { const T = TONE[kind].map((h) => new THREE.Color(h)), P = [], C = [], src = g0.toNonIndexed().attributes.position, n = 26, edge = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; let best = 0; for (let j = 0; j < src.count; j++) { const x = src.getX(j), z = src.getZ(j), r = hypot(x, z); if (cos(atan2(z, x) - a) > .985) best = max(best, r); } edge.push([cos(a) * (best || .8), sin(a) * (best || .8)]); } const K = [0, .52, .84, 1], L = [T[0], T[0].clone().lerp(T[1], .7), T[1], T[2]]; for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) { const a = edge[i], b = edge[(i + 1) % n], p = (e, q) => [e[0] * K[q], .012 * (1 - K[q]), e[1] * K[q]], put = (e, q) => { P.push(...p(e, q)); C.push(L[q].r, L[q].g, L[q].b); }; put(a, k); put(b, k + 1); put(a, k + 1); put(a, k); put(b, k); put(b, k + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g; }
+function merged(parts) { // gabungkan geometri kecil jadi satu draw call
+  const P = [], N = []; for (const g0 of parts) { const g = g0.index ? g0.toNonIndexed() : g0; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return g;
+}
+
+export function createAbilityFx({ group, library, line, world, rig, sprites }) {
+  const root = new THREE.Group(); group.add(root); const o = new THREE.Object3D(), col = new THREE.Color(), v = new THREE.Vector3(), cam = rig.cam; let time = 0;
+  const emit = sprites.emit, play = (list, x, y, z, more) => { for (const [n, colors, q, dy = 0] of list) emit(x, y + dy, z, n, colors, more ? { ...q, ...more } : q); };
+  // ---- jejak di lintasan ----
+  const ground = { polygonOffset: true, polygonOffsetFactor: -3 }, trails = {}; for (const [k, geo, c, op] of [['slime', blobShape(1, 5, .22), '#35d391', .85], ['fire', blobShape(2, 7, .3), '#ff6a1a', .8], ['ice', blobShape(4, 4, .14), '#c4efff', .72]]) { const m = new THREE.InstancedMesh(tone(geo, k), basic('#fff', op, { ...ground, vertexColors: true }), 40); m.frustumCulled = false; m.count = 0; root.add(m); trails[k] = m; }
+  // ---- gelombang ----
+  const waveGeo = new THREE.CylinderGeometry(1, 1, 1, 36, 1, true).translate(0, .5, 0), waves = [...Array(3)].map(() => { const m = new THREE.Mesh(waveGeo, basic('#fff', .5, { side: THREE.DoubleSide })); m.visible = false; root.add(m); return m; });
+  // ---- bola es ----
+  const shots = [...Array(3)].map(() => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.27, 1), new THREE.MeshStandardMaterial({ color: '#bfeeff', emissive: '#4ab8f0', emissiveIntensity: .5, flatShading: true, roughness: .2 })); m.visible = false; root.add(m); return m; });
+  // ---- petir: pita zigzag menghadap kamera ----
+  const SEG = 9, bolts = [...Array(5)].map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((SEG + 1) * 6), 3)); const ix = []; for (let i = 0; i < SEG; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new THREE.Mesh(g, basic('#fff36b', 1, { side: THREE.DoubleSide })); m.frustumCulled = false; m.visible = false; m.userData.t = 1; root.add(m); return m; }); let bi = 0;
+  function bolt(a, b, w = .16) { for (const [wide, c] of [[w * 2, '#ffd21f'], [w, '#fffef0']]) { const m = bolts[bi++ % bolts.length], p = m.geometry.attributes.position, d = new THREE.Vector3().subVectors(b, a), side = new THREE.Vector3().crossVectors(d, v.subVectors(cam.position, a)).normalize(), L = d.length(); m.material.color.set(c); let s0 = bolt.seed = wide > w ? random() * 99 : bolt.seed; for (let i = 0; i <= SEG; i++) { const t = i / SEG, j = i % SEG ? sin(i * 12.9 + s0) * L * .07 : 0, k = wide * (1 - t * .5) / 2; for (const q of [0, 1]) p.setXYZ(i * 2 + q, a.x + d.x * t + side.x * (j + (q ? k : -k)), a.y + d.y * t + side.y * (j + (q ? k : -k)), a.z + d.z * t + side.z * (j + (q ? k : -k))); } p.needsUpdate = true; m.visible = true; m.userData.t = 0; } }
+  // ---- aura per pembalap, dibuat saat pertama dipakai ----
+  const make = {
+    shield() { const parts = []; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, r = .19 + (i % 3) * .045; parts.push(new THREE.DodecahedronGeometry(r, 0).scale(1, 1.15, .8).rotateY(i * 1.7).rotateZ(i).translate(sin(a) * .94, .32 + (i % 2) * .8, cos(a) * .94)); } const g = new THREE.Group(); g.add(new THREE.Mesh(merged(parts), new THREE.MeshStandardMaterial({ color: '#a49fb5', flatShading: true, roughness: .9, emissive: '#6a4a1c', emissiveIntensity: .25 })), new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 2).translate(0, .72, 0), shell('#e8cfa6', '#fff0c8', { core: .05, rim: .75, band: .10, speed: 2 }))); return g; },
+    jelly() { return new THREE.Mesh(new THREE.SphereGeometry(.78, 24, 18).scale(1, 1.05, 1).translate(0, .78, 0), shell('#2fd394', '#d8ffec', { core: .22, rim: .8, power: 1.8, wob: .035, freq: 5, speed: 6 })); },
+    blaze() { const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new THREE.Vector2(.80 * Math.pow(sin(PI * min(1, t * .98 + .02)), .7) * (1 - t * .45), t * 2.0)); } return new THREE.Mesh(new THREE.LatheGeometry(pts, 18), shell('#ff5a10', '#ffe27a', { core: .10, rim: .75, power: 1.5, wob: .07, freq: 7, speed: 13, band: .32, rise: .85 })); },
+    storm() { const parts = [[0, 0, 0, .62], [.6, -.05, .1, .45], [-.6, -.04, 0, .48], [.15, .1, .5, .42], [-.2, .06, -.5, .44]].map(([x, y, z, r]) => new THREE.IcosahedronGeometry(r, 1).scale(1, .6, 1).translate(x, y + 2.5, z)); return new THREE.Mesh(merged(parts), new THREE.MeshStandardMaterial({ color: '#5a5480', emissive: '#ffe14d', emissiveIntensity: 0, roughness: 1 })); },
+    dark() { const h = new THREE.SphereGeometry(1, 32, 14, 0, TAU, 0, PI / 2), g = new THREE.Group(); g.add(new THREE.Mesh(h, basic('#2a1060', .30, { side: THREE.BackSide })), new THREE.Mesh(h, shell('#3a1a86', '#c79bff', { core: .10, rim: .55, power: 2.6, wob: .012, freq: 9, speed: 2, band: .08 }))); return g; },
+    block() { return new THREE.Mesh(merged([[0, .52, 0, .56, .1], [.34, .34, .22, .34, .8], [-.32, .30, -.2, .36, 1.9], [-.26, .95, .24, .32, 2.7], [.28, 1.0, -.18, .34, 3.6]].map(([x, y, z, r, a]) => new THREE.OctahedronGeometry(r, 0).scale(1, 1.5, 1).rotateY(a).rotateZ(x * .5).translate(x, y, z))), shell('#8fdcff', '#ffffff', { core: .24, rim: .7, power: 1.4 })); },
+  };
+  let sets = new Map(), decoys = []; const auraOf = (view) => { let s = sets.get(view.r); if (!s) sets.set(view.r, s = {}); return s; };
+  function aura(view, kind, on, dt, speed = 8) { const s = auraOf(view); if (!s[kind]) { if (!on) return null; const m = make[kind](); m.userData.k = 0; root.add(m); s[kind] = m; } const m = s[kind]; m.userData.k += ((on ? 1 : 0) - m.userData.k) * (1 - Math.exp(-speed * dt)); m.visible = m.userData.k > .02 && view.r.root.visible; if (m.visible) { m.position.copy(view.r.pos); m.rotation.y = view.e.motor.heading; m.scale.setScalar(m.userData.k); } return m; }
+  // bayangan palsu: dua salinan Shadow yang meniru gerakannya
+  async function loadDecoys() { const mat = new THREE.MeshBasicMaterial({ color: '#5a2bc0', transparent: true, opacity: .62 }); decoys = await Promise.all([-1, 1].map(async (side) => { const r = await library.create({ id: 'shadow' }, { T: { crashRate: 1 } }); r.root.traverse((m) => { if (m.isMesh) { m.material = mat; m.castShadow = m.receiveShadow = false; } }); r.lod = 1; r.root.visible = false; root.add(r.root); return { r, side, k: 0 }; })); }
+
+  const pos = (e, h = .8) => new THREE.Vector3(e.motor.x, e.motor.y + h, e.motor.z), dist = (e, me) => e === me ? 0 : hypot(e.motor.x - me.motor.x, e.motor.z - me.motor.z);
+  return {
+    root, emit, wave: sprites.wave, make, aura, load: loadDecoys, get decoys() { return decoys; }, live: () => ({ particles: sprites.live, trails: Object.fromEntries(Object.entries(trails).map(([k, m]) => [k, m.count])), auras: [...sets.values()].flatMap((s) => Object.keys(s).filter((k) => s[k].visible)), bolts: bolts.filter((b) => b.visible).length, waves: waves.filter((w) => w.visible).length, shots: shots.filter((w) => w.visible).length, clones: decoys.filter((d) => d.r.root.visible).length }),
+    clear() { sprites.clear(); for (const s of sets.values()) for (const k in s) { s[k].visible = false; s[k].userData.k = 0; } for (const d of decoys) { d.k = 0; d.r.root.visible = false; } for (const b of bolts) b.visible = false; },
+    event(ev, me) {
+      if (!ev.e?.ab) return;
+      const e = ev.e, L = LOOK[e.id], p = pos(e), d = dist(e, me);
+      if (ev.type === 'ability') { const ult = ev.kind === 'ultimate', k = ult ? e.id + '+' : e.id; play(START[k], p.x, p.y, p.z); sprites.wave(p.x, p.y - .8, p.z, ult ? 3.2 : 1.5, L.main, ult ? .6 : .4); emit(p.x, p.y, p.z, 1, [L.c.at(-1)], { shape: 'glow', keep: true, r: ult ? 1 : .65, speed: 0, up: 0, spread: 0, life: ult ? .3 : .22, add: 1, a: ult ? .65 : .6 }); if (ult) emit(p.x, p.y, p.z, 14, [L.main, '#ffffff'], { shape: 'line', streak: 5, r: .09, speed: 9, up: 1.5, life: .4, drag: 3, add: .5 }); if (e === me) { rig.kick += ult ? 11 : 5; if (ult) { rig.shake = .06; rig.punch?.(1); } } if (e.id === 'rocky' && ult && d < 20) rig.shake = .2 * (1 - d / 24); }
+      if (ev.type === 'abilityEnd') { const ult = ev.kind === 'ultimate'; play(END[e.id], p.x, p.y, p.z); if (ult) { play(END[e.id], p.x, p.y + .2, p.z); sprites.wave(p.x, p.y - .8, p.z, 1.6, L.main, .5, .6); } }
+      if (ev.type === 'hit') { play(HITFX[ev.effect] || HITFX.bonk, p.x, p.y, p.z); emit(p.x, p.y, p.z, 1, ['#ffffff'], { shape: 'ring', keep: true, r: .3, grow: 2, speed: 0, up: 0, spread: 0, life: .28, a: .9 }); if (e === me) rig.hurt?.(); }
+      if (ev.type === 'block' || ev.type === 'decoy') { play(HITFX[ev.type], p.x, p.y, p.z); sprites.wave(p.x, p.y - .8, p.z, 1.4, L.main, .35); }
+      if (ev.type === 'burst') { play(START.frosty, ev.x, ev.y, ev.z); sprites.wave(ev.x, ev.y - .3, ev.z, 1.3, '#dff6ff', .4); }
+      if (ev.type === 'bolt') { const b = ev.to ? pos(ev.to) : (() => { const s = line.sample(e.motor.track.s + 13, e.motor.track.lat); return new THREE.Vector3(s.x, world.ground(s.x, s.z) + .3, s.z); })(); bolt(pos(e, 1.2), b, .2); }
+      if (ev.type === 'strike') { let b = ev.to && pos(ev.to, .4); if (!b) { const a = random() * TAU, x = p.x + cos(a) * 4, z = p.z + sin(a) * 4; b = new THREE.Vector3(x, world.ground(x, z), z); } bolt(new THREE.Vector3(p.x, p.y + 1.7, p.z), b, .26); play(HITFX.zap, b.x, b.y, b.z); sprites.wave(b.x, b.y - .3, b.z, 1.1, '#fff27a', .3); }
+    },
+    update(dt, A, views, me) {
+      time += dt; const n = (rate) => { const x = rate * dt; return (x | 0) + (random() < x % 1 ? 1 : 0); };
+      for (const w of views) {
+        const { e, r } = w, a = e.ab, m = e.motor, s = a.skill, u = a.ultimate, id = e.id, back = -.55, bx = m.x + sin(m.heading) * back, bz = m.z + cos(m.heading) * back, gy = m.y, slow = { vx: sin(m.heading) * m.speed * .55, vz: cos(m.heading) * m.speed * .55 };
+        r.cast = a.cast; r.sizeTo = u?.d.scale || 1; if (!r.root.visible && !Object.keys(auraOf(w)).length) continue;
+        if (id === 'blobby') { const j = aura(w, 'jelly', !!u, dt); if (j) { const q = sin(time * 9) * .03; j.scale.multiplyScalar(r.size); j.scale.y *= 1 + q; j.scale.x *= 1 - q; j.scale.z *= 1 - q; } }
+        if (id === 'flamo') { const f = aura(w, 'blaze', !!u, dt); if (f?.visible) { f.scale.x *= 1 + sin(time * 31) * .07; f.scale.y *= 1 + sin(time * 23) * .08; } }
+        if (id === 'rocky') { const k = aura(w, 'shield', a.shield > 0, dt); if (k?.visible) k.rotation.y = time * 2.6; }
+        if (id === 'zappy') { const c = aura(w, 'storm', !!u, dt); if (c?.visible) c.material.emissiveIntensity = max(0, sin(time * 17) * sin(time * 5)) * .9; if (u && random() < dt * 5) { const q = random() * TAU, o1 = new THREE.Vector3(m.x + cos(q) * .5, gy + 2.3, m.z + sin(q) * .5); bolt(o1, new THREE.Vector3(m.x + cos(q) * 1.5, gy + .1, m.z + sin(q) * 1.5), .07); } }
+        if (id === 'shadow') { const c = aura(w, 'dark', !!u, dt, 5); if (c?.visible) c.scale.setScalar(u ? c.userData.k * u.d.aura.r : max(.01, c.userData.k * 14));
+          for (const [i, q] of decoys.entries()) { const on = a.clones > i && !!s; q.k += ((on ? 1 : 0) - q.k) * min(1, dt * 7); q.r.root.visible = q.k > .05 && r.root.visible; if (!q.r.root.visible) continue; q.r.motor = m; q.r.update(dt); const l = q.side * 1.25 * q.k + sin(time * 3 + i * 2) * .1, z = -.35; q.r.root.position.set(m.x + cos(m.heading) * l + sin(m.heading) * z, m.y, m.z - sin(m.heading) * l + cos(m.heading) * z); } }
+        if (s || u) for (const [rate, colors, q, dy, front] of LOOP[u ? id + '+' : id]) emit(front ? m.x : bx, gy + dy, front ? m.z : bz, n(rate), colors, { ...q, ...slow });
+        const st = a.status; aura(w, 'block', !!st && ['chill', 'freeze', 'ice'].includes(st.name), dt, 12); if (st) { const F = HITFX[st.name] || HITFX.bonk, [, colors, q] = F[(time * 6 | 0) % F.length]; emit(m.x, gy + .8, m.z, n(15), colors, { ...q, r: q.r * .8, speed: .8, up: 1.1, spread: .4, ...slow }); if (st.ef.top < .75) { const q = time * 5; for (const h of [0, 2.1, 4.2]) if (random() < dt * 22) emit(m.x + sin(q + h) * .42, gy + 1.62 * r.size, m.z + cos(q + h) * .42, 1, ['#ffe14d', '#fff6c2'], { shape: 'star', r: .06, speed: 0, up: 0, spread: 0, life: .22, ...slow, vx: slow.vx * 1.8, vz: slow.vz * 1.8 }); } } // bintang pusing mengitari kepala
+      }
+      for (const k in trails) trails[k].count = 0;
+      for (const z of A.zones) { const m = trails[z.kind]; if (m.count >= 40) continue; const k = min(1, z.t * 6, (z.life - z.t) * 2), hx = sin(z.heading) * z.r, hz = cos(z.heading) * z.r; o.position.set(z.x, z.y + .035, z.z); o.rotation.set(atan2(world.ground(z.x - hx, z.z - hz) - world.ground(z.x + hx, z.z + hz), z.r * 2), z.heading, 0, 'YXZ'); o.scale.set(z.r * k, 1, z.r * k); o.updateMatrix(); m.setMatrixAt(m.count++, o.matrix); if (z.kind === 'fire') emit(z.x, z.y + .15, z.z, n(6), LOOK.flamo.c, { shape: 'flame', r: .15, speed: .2, up: 1.3, life: .5, spread: z.r * .6, add: .35 });
+        else if (z.kind === 'slime') emit(z.x, z.y + .08, z.z, n(1.4), LOOK.blobby.c, { shape: 'bubble', r: .08, speed: .1, up: .35, life: .7, spread: z.r * .6 }); else emit(z.x, z.y + .1, z.z, n(1.6), LOOK.frosty.c, { shape: 'spark', r: .07, speed: .1, up: .3, life: .5, spread: z.r * .7, add: .6 }); }
+      for (const k in trails) trails[k].instanceMatrix.needsUpdate = true;
+      waves.forEach((m, i) => { const w = A.waves[i]; m.visible = !!w; if (w) { const k = w.r / w.max; m.position.set(w.x, w.y - .5, w.z); m.scale.set(max(.1, w.r), 1.5 * (1 - k * .6), max(.1, w.r)); m.material.color.set(LOOK[w.e.id].main); m.material.opacity = .6 * (1 - k); } });
+      shots.forEach((m, i) => { const q = A.shots[i]; m.visible = !!q; if (q) { m.position.set(q.x, q.y, q.z); m.rotation.set(time * 9, time * 7, 0); emit(q.x, q.y, q.z, n(34), LOOK.frosty.c, { shape: ['flake', 'dot'], r: .09, speed: .5, up: .2, life: .45, spin: 5 }); } });
+      for (const b of bolts) if (b.visible && (b.userData.t += dt / .2) >= 1) b.visible = false;
+    },
+  };
+}

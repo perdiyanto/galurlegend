@@ -2,6 +2,7 @@
 const waktu = s => new Date(s.replace(' ', 'T') + ':00+07:00');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tgl = d => d.toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+const hari = s => new Date(s + 'T12:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const akar = document.documentElement.dataset.akar || './';
 const kini = Date.now();
 const tahap = x => kini < waktu(x.mulai) ? 'nanti' : kini < waktu(x.selesai) ? 'kini' : 'lewat';
@@ -26,6 +27,18 @@ const tutup = INFO.maintenance.find(m => m.tutup && tahap(m) === 'kini');
   for (const b of document.querySelectorAll('[data-apk]')) { b.hidden = !INFO.apk; if (INFO.apk) for (const l of b.matches('a') ? [b] : b.querySelectorAll('a[download]')) l.href = akar + INFO.apk; }
   for (const b of document.querySelectorAll('[data-apk-tombol]')) b.hidden = !INFO.apk;
   for (const b of document.querySelectorAll('[data-versi]')) b.textContent = INFO.versi;
+}
+// Lampu status di halaman depan dan halaman status
+if (document.getElementById('c-web')) {
+  const isi = (i, t, w) => { const e = document.getElementById(i); if (e) { e.textContent = t; e.style.setProperty('--w', w); } }, ket = t => { const e = document.getElementById('s-isi'); if (e) e.textContent = t; };
+  const H = '#58c27d', M = '#ff6b45', A = '#8fa499';
+  if (tutup) isi('c-web', 'Ditutup sementara', M);
+  else fetch(akar + 'main/app.js', { method: 'HEAD', cache: 'no-store' }).then(r => { if (!r.ok) throw 0; ket('Game bisa dimainkan seperti biasa.'); isi('c-web', 'Bisa dimainkan', H); }).catch(() => { ket('Game tidak bisa dihubungi dari perangkatmu. Periksa internetmu, lalu muat ulang halaman ini.'); isi('c-web', 'Tidak bisa dihubungi', M); });
+  if (!INFO.server) isi('c-net', 'Belum dibuka', A);
+  else fetch(INFO.server.replace(/^ws/, 'http').replace(/\/ws$/, '/health'), { cache: 'no-store' }).then(r => r.json()).then(d => isi('c-net', `Online, ${Number(d.online) || 0} pemain`, H)).catch(() => isi('c-net', 'Tidak bisa dihubungi', M));
+  isi('c-apk', INFO.apk ? '' : 'Masih diuji', INFO.apk ? H : A);
+  const c = document.getElementById('c-apk');
+  if (c && INFO.apk) { const a = document.createElement('a'); a.href = akar + INFO.apk; a.download = ''; a.textContent = `Unduh APK ${INFO.versi}`; c.replaceChildren(a); }
 }
 // Tombol Main membuka game di atas halaman ini, langsung layar penuh. Pindah halaman biasa akan membatalkan layar penuh.
 const Main = {

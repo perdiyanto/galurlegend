@@ -12,20 +12,18 @@
 <meta property="og:url" content="https://galurlegend.online/event/">
 <meta property="og:image" content="https://galurlegend.online/gambar/bagikan.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#17392b">
+<meta name="theme-color" content="#0c1813">
 <link rel="icon" href="../ikon-48.png"><link rel="apple-touch-icon" href="../ikon-180.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="../font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../gaya.css?0de68b27">
+<link rel="stylesheet" href="../gaya.css?3e6bdd9d">
 </head>
 <body>
 <header>
   <a class="merek" href="../"><img src="../ikon-96.png" alt="" width="38" height="38">Primitive Survival World</a>
-  <nav aria-label="Menu utama"><a href="../panduan/">Panduan</a><a href="../event/" aria-current=page>Event</a><a href="../status/">Status</a><a href="../#android" data-apk-tombol>Unduh</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
+  <nav aria-label="Menu utama"><a href="../">Forum</a><a href="../panduan/">Panduan</a><a href="../event/" aria-current=page>Event</a><a href="../status/">Status</a><a href="../#android" data-apk-tombol>Unduh</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
 </header>
 <main>
-
-<div class="judul"><img src="../gambar/kawanan.webp" alt="" width="1280" height="720"><div><h1>Event</h1><p>Tantangan dan acara untuk para penyintas. Jamnya mengikuti zona waktu perangkatmu.</p></div></div>
-<div class="pita daftar" id="acara"></div>
+<div class="forum satu"><div><p class="jalur"><a href="../">Forum</a></p><h1>Event</h1><p class="saat">Jamnya mengikuti zona waktu perangkatmu.</p><div id="acara"></div></div></div>
 </main>
 <footer>
   <p>Primitive Survival World, game bertahan hidup 3D di galurlegend.online. Musik dan suaranya dibuat langsung di browser. Model tubuh dari MakeHuman, gerak dari CMU Motion Capture Database, mesin 3D Three.js.</p>
@@ -33,14 +31,13 @@
 </footer>
 <script>document.write('<script src="../info.js?' + Math.floor(Date.now() / 6e4) + '"><\/script>')</script>
 <script src="../layar.js?11631b55"></script>
-<script src="../situs.js?354de3be"></script>
+<script src="../situs.js?aa7df00c"></script>
 <script>
 {
-  const gbr = e => e.gambar ? `<img src="../${esc(e.gambar)}" alt="" loading="lazy">` : '<img src="../gambar/malam.webp" alt="" loading="lazy">';
-  const kartu = e => `<article class="acara">${gbr(e)}<div><h3>${esc(e.judul)}</h3><p class="saat">${tgl(waktu(e.mulai))} sampai ${tgl(waktu(e.selesai))}</p><p>${esc(e.isi)}</p>${e.cara?.length ? `<ol>${e.cara.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}${e.hadiah ? `<p><b>Hadiah:</b> ${esc(e.hadiah)}</p>` : ''}</div></article>`;
-  const A = [...INFO.event].sort(urut), bag = (k, j) => { const x = A.filter(e => tahap(e) === k); if (k === 'lewat') x.reverse(); return x.length ? `<h2>${j}</h2>${x.map(kartu).join('')}` : ''; };
+  const kartu = e => `<article class="kotak acara"><img src="../${esc(e.gambar || 'gambar/malam.webp')}" alt="" loading="lazy"><div class="isi"><h3>${esc(e.judul)}</h3><p class="saat">${tgl(waktu(e.mulai))} sampai ${tgl(waktu(e.selesai))}</p><p>${esc(e.isi)}</p>${e.cara?.length ? `<ol>${e.cara.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}${e.hadiah ? `<p><b>Hadiah:</b> ${esc(e.hadiah)}</p>` : ''}</div></article>`;
+  const A = [...INFO.event].sort(urut), bag = (k, j) => { const x = A.filter(e => tahap(e) === k); if (k === 'lewat') x.reverse(); return x.length ? `<section><h2>${j}</h2>${x.map(kartu).join('')}</section>` : ''; };
   const ada = bag('kini', 'Sedang berlangsung') + bag('nanti', 'Akan datang');
-  document.getElementById('acara').innerHTML = (ada || `<div class="kosong"><img src="../gambar/malam.webp" alt="Para penyintas berkumpul di api unggun" width="1600" height="900"><div><h2>Belum ada event</h2><p>Event berikutnya diumumkan di halaman ini. Sementara menunggu, di dalam game ada Daily Quest dari para penyintas yang berganti setiap hari pulau.</p><a class="tombol utama" href="../main/">Main sekarang</a></div></div>`) + bag('lewat', 'Sudah selesai');
+  document.getElementById('acara').innerHTML = (ada || `<article class="kotak acara"><img src="../gambar/malam.webp" alt="Para penyintas berkumpul di api unggun" width="1600" height="900"><div class="isi"><h3>Belum ada event</h3><p>Event berikutnya diumumkan di sini. Sementara menunggu, di dalam game ada Daily Quest yang berganti setiap hari pulau.</p><a class="tombol utama" href="../main/">Main sekarang</a></div></article>`) + bag('lewat', 'Sudah selesai');
 }
 </script>
 </body>

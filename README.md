@@ -18,5 +18,6 @@ Semuanya ada di **`info.js`**, lengkap dengan contoh yang bisa disalin. Di GitHu
 - `main/` game siap pakai. Jangan diubah langsung; berkas ini hasil build dari proyek game.
 - `panduan/`, `event/`, `status/`, `privasi/` halaman situs. `gaya.css` dan `situs.js` dipakai bersama.
 - `panduan/data.js` resep yang diambil dari data game.
+- `panduan/<kategori>/` topik per kategori. `panduan/topik.js` dipakai pencarian, `panduan/forum.js` menjalankan pencarian dan daftar resep.
 
 Situs lama (library game) tersimpan di cabang `arsip-situs-lama`.

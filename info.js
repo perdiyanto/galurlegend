@@ -10,6 +10,9 @@ const INFO = {
   /* Kontak untuk pemain: tautan WhatsApp, Discord, atau 'mailto:alamat@email'. Kosong = tidak ditampilkan. */
   kontak: '',
 
+  /* Kode statistik GoatCounter, yaitu bagian depan alamatnya: 'contoh' untuk contoh.goatcounter.com. Kosong = tidak menghitung apa pun. */
+  statistik: '',
+
   /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tombol unduh disembunyikan. */
   apk: 'unduh/PrimitiveSurvivalWorld-1.0.7.apk',
 

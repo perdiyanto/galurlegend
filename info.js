@@ -10,8 +10,8 @@ const INFO = {
   /* Kontak untuk pemain: tautan WhatsApp, Discord, atau 'mailto:alamat@email'. Kosong = tidak ditampilkan. */
   kontak: '',
 
-  /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tertulis masih diuji. */
-  apk: '',
+  /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tombol unduh disembunyikan. */
+  apk: 'unduh/PrimitiveSurvivalWorld-1.0.0.apk',
 
   /* EVENT. Yang berlangsung, akan datang, dan selesai dipilah sendiri menurut waktunya. Salin contoh ini ke dalam [ ]:
      { judul: 'Lomba rumah pohon', mulai: '2027-02-01 08:00', selesai: '2027-02-07 22:00', gambar: 'gambar/panjat.webp',

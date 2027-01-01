@@ -76,3 +76,4 @@ footer{background:#0f2a1f;color:#cfe0d5;padding:36px var(--sisi);display:flex;fl
 }
 @media(max-width:400px){.merek{font-size:1.25rem}nav a{padding:10px 7px;font-size:.95rem}nav .tombol{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.pasang{list-style:none;counter-reset:n;padding:0;margin:26px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px}.pasang li{counter-increment:n}.pasang b{display:block;font:700 1.6rem/1.2 "Barlow Condensed",sans-serif}.pasang b::before{content:counter(n) ". "}@media(max-width:900px){.pasang{grid-template-columns:minmax(0,1fr)}}

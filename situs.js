@@ -23,5 +23,7 @@ const tutup = INFO.maintenance.find(m => m.tutup && tahap(m) === 'kini');
     else if (lanjut && b.dataset.main === 'besar') b.textContent = 'Lanjutkan bermain';
   }
   for (const b of document.querySelectorAll('[data-kontak]')) if (INFO.kontak) { b.hidden = false; b.querySelector('a').href = INFO.kontak; }
+  for (const b of document.querySelectorAll('[data-apk]')) if (INFO.apk) { b.hidden = false; for (const l of b.matches('a') ? [b] : b.querySelectorAll('a[download]')) l.href = akar + INFO.apk; }
+  for (const b of document.querySelectorAll('[data-apk-tombol]')) b.hidden = !INFO.apk;
   for (const b of document.querySelectorAll('[data-versi]')) b.textContent = INFO.versi;
 }

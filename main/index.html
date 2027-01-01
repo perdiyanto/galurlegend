@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Primitive Survival World</title>
+<meta name="description" content="Mainkan Primitive Survival World gratis di browser.">
+<link rel="canonical" href="https://galurlegend.online/main/">
+<link rel="icon" href="../ikon-48.png">
+<meta name="theme-color" content="#17392b">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./style.css">
+<script src="../info.js"></script>
+<script src="../jaga.js"></script>
+</head>
+<body data-screen="load">
+<main id="stage">
+  <canvas id="view" tabindex="0" aria-label="Dunia 3D. Tarik untuk memutar, gulir untuk zoom."></canvas>
+
+  <div id="load" role="status"><div id="lart" aria-hidden="true"></div>
+    <div id="lbox"><h1>Primitive Survival World</h1><p id="ltip">Api unggun mengeringkan pakaian dan memasak makanan.</p><div class="track" aria-hidden="true"><i id="bar"></i></div><p id="lrow"><span id="ltext">Membuka pulau</span><b id="lpct">0%</b></p><button id="retry" class="btn main" hidden>Coba lagi</button></div>
+    <script>{ /* gambar jalan sejak sebelum modul game terunduh; urutannya berbeda tiap kali */ const L = ['ride', 'climb', 'night', 'storm'], s = Math.floor(Math.random() * L.length), art = document.getElementById('lart'); L.forEach((_, i) => { const n = L[(s + i) % L.length], m = new Image(); m.alt = ''; m.className = n; m.fetchPriority = i ? 'low' : 'high'; m.style.animationDelay = `${i * 6 - 1.2}s`; m.src = `./textures/load_${n}.webp`; art.append(m); }); }</script></div>
+
+  <nav id="home" aria-label="Menu utama"><h1>Primitive Survival World</h1>
+    <button id="h-go" class="btn" type="button">Lanjutkan</button><button id="h-new" class="btn" type="button">Permainan baru</button><button id="h-char" class="btn" type="button">Karakter</button><button id="h-net" class="btn" type="button">Multiplayer</button><button id="h-clan" class="btn" type="button">Clan</button><button id="h-set" class="btn" type="button">Pengaturan</button><button id="h-credit" class="btn" type="button">Kredit</button><button id="h-exit" class="btn" type="button">Keluar</button>
+    <p id="h-none" hidden>Belum ada permainan tersimpan</p></nav>
+
+  <header id="title"><h1>Primitive Survival World</h1><p>Pilih penyintasmu</p></header>
+  <button id="gear" class="btn ico corner" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg></button>
+
+  <div id="pview" aria-label="Kontrol pratinjau">
+    <button id="p-left" class="btn ico" aria-label="Putar ke kiri"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+    <button id="p-right" class="btn ico" aria-label="Putar ke kanan"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button>
+    <button id="pz-in" class="btn ico" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="pz-out" class="btn ico" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+
+  <nav id="select">
+    <button id="to-home" class="btn">Menu utama</button>
+    <div class="seg"><button data-gender="male" aria-pressed="true">Laki-laki</button><button data-gender="female" aria-pressed="false">Perempuan</button></div>
+    <button id="to-custom" class="btn">Kustomisasi</button>
+    <button id="to-net" class="btn">Multiplayer</button>
+    <button id="start" class="btn main">Mulai bermain</button>
+  </nav>
+
+  <aside id="custom" aria-label="Kustomisasi karakter">
+    <div class="head"><h2>Penampilan</h2><button id="done" class="btn">Selesai</button></div>
+    <div class="scroll">
+      <div class="seg"><button data-gender="male" aria-pressed="true">Laki-laki</button><button data-gender="female" aria-pressed="false">Perempuan</button></div>
+      <div id="opts"></div>
+    </div>
+    <div class="foot"><button id="random" class="btn">Acak</button><button id="reset" class="btn">Reset</button><button id="revert" class="btn" disabled>Batalkan</button><button id="save" class="btn">Tersimpan</button><button id="start2" class="btn main">Mulai bermain</button></div>
+  </aside>
+
+  <div id="vig" aria-hidden="true"></div>
+  <div id="hud">
+    <button id="menu" class="btn ico corner" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div id="stick-zone" aria-label="Joystick gerak"><div id="stick"><i id="knob"></i></div></div>
+    <div id="zooms"><button id="btn-zin" class="round sm" aria-label="Dekatkan kamera"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="btn-zout" class="round sm" aria-label="Jauhkan kamera"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+    <button id="btn-sprint" class="round" aria-label="Sprint" title="Sprint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="4.300" r="2.100"/><path d="M7 9.500l3.500-2 3.500 1-2.500 5 3.500 2.500-1 5M11.500 13.500l-2 3.500H5M14 8.500l2 3h3M2.500 7h2.500M1.500 11.500H5"/></svg></button>
+    <button id="btn-jump" class="round big" aria-label="Lompat" title="Lompat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.100"/><path d="M5.500 5.500 9 9.500h6l3.500-4M10 9.500v4.500l-3.500 1 1.500 3.500M14 9.500v4.500l3.500 1-1.500 3.500M8 22h8"/></svg></button>
+    <button id="btn-crouch" class="round" aria-pressed="false" aria-label="Jongkok" title="Jongkok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.500" cy="6.300" r="2.100"/><path d="M12 10 7.500 15.500h6.500l-1.500 5h3M7.500 15.500 9 20.500H6M12 10l2.500 2.500 4-.5M19.500 3v4M17.800 5.500l1.700 1.700 1.700-1.700"/></svg></button>
+    <canvas id="compass" role="img" aria-label="Kompas"></canvas><div id="hotbar" role="group" aria-label="Hotbar" hidden></div><p id="saved" role="status" hidden>Tersimpan</p>
+    <button id="btn-interact" class="round">Interaksi</button>
+    <button id="btn-tool" class="round"></button>
+    <div id="tools" role="group" aria-label="Alat gathering"></div>
+    <button id="btn-bag" type="button" aria-expanded="false" aria-controls="inv" title="Inventory (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7V5.500a3.500 3.500 0 0 1 7 0V7M5.500 10.500C5.500 8.300 7 7 9 7h6c2 0 3.500 1.300 3.500 3.500V18a2.500 2.500 0 0 1-2.500 2.500H8A2.500 2.500 0 0 1 5.500 18ZM5.500 12.500h13M10 12.500v3h4v-3"/></svg><i></i><kbd>I</kbd></button>
+    <button id="btn-craft" type="button" aria-expanded="false" aria-controls="craft" title="Crafting (R)" aria-label="Crafting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.500 10.500-8 8a1.800 1.800 0 0 1-2.500-2.500l8-8M10 5.500l3-2.500c3 .5 5.500 2 7.500 4.500l-2 2.200-1.700-.4-2.300 2.200-4.300-4.300ZM14.500 14.500l5.500 5.500"/></svg><kbd>R</kbd></button>
+    <div id="dock" aria-hidden="true"></div><button id="btn-more" type="button" aria-expanded="false" aria-label="Tombol lainnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v5H5ZM14 5h5v5h-5ZM5 14h5v5H5ZM14 14h5v5h-5Z"/></svg></button>
+    <button id="btn-rest" type="button" aria-pressed="false" title="Istirahat (Z)" aria-label="Istirahat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="4.800" r="2.300"/><path d="M8.500 9.500v7h7l4 4M8.500 12h5l1.500-2M4.500 20.500h9"/></svg><kbd>Z</kbd></button>
+    <button id="btn-fish" class="round" hidden>Pancing<kbd>F</kbd></button><button id="btn-act" class="round">Cast</button><button id="btn-quit" class="round">Cancel</button>
+    <button id="btn-hunt" type="button" title="Senjata (H)" aria-label="Angkat atau simpan senjata" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3c9 1 15 7 16 16M5 3l16 16M3 21l12-12M15 9l-4.200.700M15 9l-.700 4.200M3 21l1-4M3 21l4-1"/></svg><kbd>H</kbd></button>
+    <button id="btn-atk" class="round">Serang</button><button id="btn-heavy" class="round">Berat</button><button id="btn-dodge" class="round">Hindar</button><button id="btn-block" class="round">Tangkis</button><button id="btn-lock" class="round" aria-pressed="false">Kunci</button><button id="btn-switch" class="round"></button><button id="btn-aim" class="round" aria-pressed="false">Lempar</button><button id="btn-ammo" class="round"></button>
+    <div id="hunt" role="group" aria-label="Senjata" hidden></div><div id="cross" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="lockon" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div><div id="hits" aria-hidden="true"></div>
+    <div id="combo" hidden><b id="combo-n"></b><div><i id="combo-t"></i></div></div>
+    <div id="prey" role="status" hidden><p><b id="prey-n"></b><span id="prey-s"></span></p><div><i id="prey-hp"></i></div></div>
+    <div id="fish" role="group" aria-label="Memancing" hidden>
+      <p id="fs-spot"></p><div id="fs-tools" class="fs-row" role="group" aria-label="Alat pancing"></div><div id="fs-baits" class="fs-row" role="group" aria-label="Umpan"></div>
+    </div>
+    <div id="fs-reel" hidden>
+      <div id="fs-side" aria-hidden="true"><i id="fs-rod"></i><i id="fs-fish"><svg viewBox="0 0 24 14"><path d="M23 7c-3-5-10-7-15-2L1 1.500 3.500 7 1 12.500 8 9c5 5 12 3 15-2z"/></svg></i></div>
+      <div id="fs-ten" role="img" aria-label="Ketegangan tali"><i id="fs-pin"></i></div>
+      <dl><div><dt>Stamina</dt><dd><i id="fs-sta"></i></dd></div><div><dt>Kekuatan</dt><dd><i id="fs-pow"></i></dd></div><div><dt>Tali</dt><dd><i id="fs-line"></i></dd></div></dl>
+    </div>
+    <p id="fs-msg" role="status" hidden></p><div id="fs-bite" role="alert" hidden><b>!</b></div>
+    <section id="fs-card" aria-label="Hasil tangkapan" hidden><img id="fc-img" alt=""><div><h3 id="fc-name"></h3><p id="fc-sub"></p></div><p id="fc-info"></p><div id="fc-ask" hidden><p>Tas penuh</p><button id="fc-ground" class="btn main" type="button">Jatuhkan</button><button id="fc-free" class="btn" type="button">Lepaskan</button></div></section>
+    <button id="btn-build" type="button" aria-pressed="false" title="Bangun (B)" aria-label="Bangun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M5.500 10v10h13V10M10 20v-6h4v6"/></svg><kbd>B</kbd></button>
+    <button id="btn-farm" type="button" aria-pressed="false" title="Bertani (N)" aria-label="Bertani"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-9M12 13c-4.500 0-7-2.500-7-7 4.500 0 7 2.500 7 7M12 10.500c0-3.600 2-6 6.500-6.500 0 4.300-2.300 6.500-6.500 6.500M4 20h16"/></svg><kbd>N</kbd></button>
+    <button id="btn-prog" type="button" aria-expanded="false" aria-controls="prog" title="Karakter dan skill (U)" aria-label="Karakter level 1"><small>Lv</small><b id="pg-lv">1</b><kbd>U</kbd></button>
+    <button id="btn-map" type="button" aria-expanded="false" aria-controls="wmap" title="Peta (G)" aria-label="Buka peta"><canvas id="mm-cv" width="120" height="120"></canvas><span id="mm-name"></span><i id="mm-d" hidden></i><kbd>G</kbd></button>
+    <button id="btn-net" type="button" aria-controls="net" title="Multiplayer (Enter: chat)" aria-label="Multiplayer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM2.500 20c0-4 2.800-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.500a3.200 3.200 0 0 1 0 6.200M18 14.200c2.200.8 3.500 2.900 3.500 5.800"/></svg><span id="net-ping"></span><i id="net-new" hidden></i></button>
+    <div id="net-feed" aria-live="polite"></div>
+    <p id="net-lost" role="status" hidden>Koneksi terputus. Menyambung ulang…</p>
+    <button id="btn-quest" type="button" aria-expanded="false" aria-controls="quest" title="Jurnal quest (T)" aria-label="Jurnal quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11M9 7.500h6M9 10.500h4"/></svg><kbd>T</kbd></button>
+    <button id="qtrack" type="button" hidden></button>
+    <div id="npc-say" aria-hidden="true" hidden></div>
+    <div id="found" role="status" hidden><i id="fd-ic"></i><div><small>Tempat baru ditemukan</small><b id="fd-name"></b><p id="fd-text"></p></div></div>
+    <button id="btn-pet" type="button" aria-expanded="false" aria-controls="pets" title="Peliharaan (P)" aria-label="Peliharaan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-3 0-5.500 2.800-5.500 5.300 0 1.700 1.300 2.700 2.800 2.700 1.200 0 1.700-.5 2.700-.5s1.500.5 2.700.5c1.500 0 2.800-1 2.800-2.700C17.500 14.800 15 12 12 12Z"/><ellipse cx="5" cy="11.500" rx="1.700" ry="2.200"/><ellipse cx="9.300" cy="6.500" rx="1.700" ry="2.400"/><ellipse cx="14.700" cy="6.500" rx="1.700" ry="2.400"/><ellipse cx="19" cy="11.500" rx="1.700" ry="2.200"/></svg><kbd>P</kbd></button>
+    <button id="btn-cmd" type="button" aria-pressed="false" title="Perintah peliharaan (K)" hidden>Perintah<kbd>K</kbd></button><button id="btn-call" type="button" title="Panggil peliharaan (J)" hidden>Panggil<kbd>J</kbd></button>
+    <div id="mhud" role="group" aria-label="Tunggangan" hidden><p><b id="mh-n"></b><span id="mh-i"></span></p><div class="mb mhp"><i id="mh-hp"></i></div><div class="mb mst"><i id="mh-st"></i></div><div class="mk"><button id="mh-abil" type="button" aria-pressed="false"><span></span><b></b><kbd>F</kbd></button><button id="mh-cargo" type="button">Cargo<kbd>O</kbd></button><button id="mh-dis" type="button">Dismount<kbd>M</kbd></button></div></div>
+    <button id="btn-abil" class="round" aria-pressed="false"><span></span><b></b></button><button id="btn-dis" class="round">Turun</button><button id="btn-cargo" class="round">Cargo</button>
+    <div id="cv" role="group" aria-label="Cahaya" hidden><button id="cv-on" type="button" aria-pressed="false"><img id="cv-img" alt=""><span><b id="cv-name"></b><small id="cv-sub"></small></span><em id="cv-time"></em><i id="cv-n"></i><u class="cvb"><s id="cv-bar"></s></u><kbd>T</kbd></button><button id="cv-next" type="button" aria-label="Ganti cahaya" title="Ganti cahaya (O)" hidden>Ganti<kbd>O</kbd></button></div>
+    <div id="cv-haz" role="status" hidden></div>
+    <button id="btn-torch" class="round" aria-pressed="false" hidden>Nyala</button>
+    <button id="btn-climb" class="round" hidden>Panjat</button><button id="btn-cup" class="round" aria-label="Naik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14.500 6-6 6 6"/></svg>Naik</button><button id="btn-cdown" class="round" aria-label="Turun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>Turun</button><button id="btn-cleft" class="round" aria-label="Geser ke kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button><button id="btn-cright" class="round" aria-label="Geser ke kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button><button id="btn-cact" class="round" hidden></button><button id="btn-cjump" class="round" hidden>Lompat</button><button id="btn-clook" class="round" aria-pressed="false" hidden>Amati</button>
+    <button id="cl-start" type="button" hidden><kbd>L</kbd><span id="cl-name">Panjat</span></button>
+    <div id="chud" hidden><i class="cbar"><b id="ch-bar"></b></i><p><b id="ch-h"></b><span id="ch-t"></span></p><div class="mb mst"><i id="ch-st"></i></div><div class="mk"><button id="ch-act" type="button" hidden><span></span><kbd>E</kbd></button><button id="ch-look" type="button" aria-pressed="false" hidden>Amati<kbd>Q</kbd></button><button id="ch-jump" type="button" hidden>Lompat turun<kbd>Spasi</kbd></button></div><p class="ck"><kbd>W</kbd><kbd>S</kbd> naik, turun <kbd>A</kbd><kbd>D</kbd> <span id="ch-ad">menyamping</span></p></div>
+    <div id="look" hidden><h3>Terlihat dari sini</h3><div id="look-l"></div></div>
+    <div id="pcmd" role="group" aria-label="Perintah peliharaan" hidden><div id="pc-who"></div><div id="pc-cmds"></div></div>
+    <div id="tbar" role="status" hidden><p><b id="tb-n"></b><span id="tb-s"></span></p><div><i id="tb-v"></i></div></div>
+    <div id="surv" aria-label="Status survival"></div>
+    <div id="sky" hidden><button id="sky-btn" type="button" aria-expanded="false" aria-controls="sky-info"><i id="sky-ic"></i><b id="sky-time"></b><b id="sky-temp"></b></button><span id="sky-st" role="status" hidden></span><div id="sky-info" hidden></div></div>
+    <div id="gains" role="status"></div>
+    <div id="xpbar" role="progressbar" aria-label="XP menuju level berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <div id="xpgain" role="status"></div>
+    <div id="lvup" role="status" hidden><span></span><b id="lvup-n"></b><p id="lvup-t"></p></div>
+    <div id="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><p><b id="gb-name"></b><span id="gb-pct"></span></p><div><i id="gb-fill"></i></div></div>
+    <div id="prompt" hidden><b id="pr-name"></b><p id="pr-extra" hidden><em id="pr-tool"></em><u id="pr-dist"></u><s id="pr-note"></s></p><span><kbd>E</kbd><i id="pr-verb"></i></span></div>
+    <div id="inv" role="dialog" aria-labelledby="inv-t" data-load="normal" hidden>
+      <header><h2 id="inv-t">Inventory</h2><p class="cap"><span>Slot</span> <b id="inv-slots"></b></p><p id="inv-coins" aria-label="Saldo"></p><button id="inv-sort" class="btn" type="button" title="Urutkan dan gabungkan tumpukan">Rapikan</button><button id="inv-gear" class="btn" type="button" title="Equipment (V)">Equipment</button><div class="wt"><span id="inv-weight"></span><div><i></i></div></div><button id="inv-close" class="btn ico" type="button" aria-label="Tutup inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <nav id="inv-tabs" aria-label="Kategori"></nav><div id="inv-grid" role="group" aria-label="Slot tas"></div><section id="inv-detail" aria-label="Detail item"></section>
+    </div>
+    <section id="equip" role="dialog" aria-labelledby="gr-title" hidden>
+      <header><h2 id="gr-title">Equipment</h2><button id="gr-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="gr-main"><div id="gr-slots" role="group" aria-label="Slot perlengkapan"></div><dl id="gr-sum"></dl></div><div id="gr-side"></div>
+    </section>
+    <section id="trap" role="dialog" aria-labelledby="tr-name" hidden>
+      <header><h2 id="tr-name"></h2><button id="tr-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <p id="tr-stat" role="status"></p><p id="tr-prey"></p><div id="tr-baits" class="fs-row" role="group" aria-label="Umpan"></div><p id="tr-hint" hidden>Tidak ada umpan yang cocok di tas</p>
+      <div class="acts"><button id="tr-take" class="btn main" type="button">Ambil tangkapan</button><button id="tr-pack" class="btn" type="button">Kemas</button></div>
+    </section>
+    <section id="wmap" role="dialog" aria-labelledby="wm-title" hidden>
+      <header><h2 id="wm-title">Peta</h2><div id="wm-tabs" role="tablist" aria-label="Lingkup peta"></div><p id="wm-count"></p><button id="wm-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="wm-body" role="tabpanel"><div id="wm-view"><canvas id="wm-cv" aria-label="Peta pulau. Seret untuk menggeser, ketuk untuk memasang penanda."></canvas><p id="wm-leg" hidden><span style="--k:#8fd16a">Kayu</span><span style="--k:#c9ced2">Batu</span><span style="--k:#e8d36a">Tanaman</span></p><div id="wm-tools"><button id="wm-in" class="btn ico" type="button" aria-label="Perbesar peta"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="wm-out" class="btn ico" type="button" aria-label="Perkecil peta"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="wm-me" class="btn ico" type="button" aria-label="Ke posisiku"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="wm-res" class="btn" type="button" aria-pressed="false">Sumber daya</button><button id="wm-un" class="btn" type="button">Hapus penanda</button></div></div><div id="wm-side"></div></div>
+    </section>
+    <section id="quest" role="dialog" aria-labelledby="qj-title" hidden>
+      <header><h2 id="qj-title">Jurnal Quest</h2><div id="qj-tabs" role="tablist" aria-label="Golongan quest"></div><p id="qj-time"></p><button id="qj-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="qj-body" role="tabpanel"><div id="qj-list"></div><div id="qj-side"></div></div>
+    </section>
+    <section id="talk" role="dialog" aria-labelledby="tk-name" hidden>
+      <header><h2 id="tk-name"></h2><span id="tk-role"></span><div id="tk-relbox"><span id="tk-rel"></span><div id="tk-bar" role="img"><i></i></div></div><button id="tk-close" class="btn ico" type="button" aria-label="Akhiri percakapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="tk-body"><div id="tk-say"><p id="tk-text" aria-hidden="true"></p><p id="tk-live" class="sr" aria-live="polite"></p><button id="tk-next" type="button"><kbd>Spasi</kbd><span>Lanjut</span></button></div><div id="tk-opts" role="group" aria-label="Pilihan jawaban" hidden></div><div id="tk-card" hidden></div></div>
+    </section>
+    <section id="trade" role="dialog" aria-labelledby="td-name" hidden>
+      <header><div id="td-who"><h2 id="td-name"></h2><span id="td-role"></span></div><div id="td-tabs" role="tablist" aria-label="Menu dagang"></div><div id="td-bal" aria-label="Saldomu"></div><button id="td-close" class="btn ico" type="button" aria-label="Selesai berdagang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="td-cats" role="group" aria-label="Saring barang"></div><div id="td-body"><div id="td-list"></div><div id="td-side"></div></div>
+    </section>
+    <div id="purse" role="status" hidden></div>
+    <section id="prog" role="dialog" aria-labelledby="pg-title" hidden>
+      <header><h2 id="pg-title">Karakter</h2><p id="pg-count"></p><div id="pg-tabs" role="tablist" aria-label="Bagian menu karakter"></div><p id="pg-pts" aria-label="Poin tersisa"></p><button id="pg-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="pg-body" role="tabpanel"></div>
+    </section>
+    <section id="pets" role="dialog" aria-labelledby="pt-title" hidden>
+      <header><h2 id="pt-title">Peliharaan</h2><p id="pt-count"></p><button id="pt-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <div id="pt-list" role="group" aria-label="Daftar peliharaan"></div>
+      <p id="pt-none">Belum ada peliharaan. Bawa makanan kesukaan hewan liar, jongkok, dekati pelan, lalu pilih Tame beberapa kali sampai ia percaya.</p>
+      <div id="pt-body">
+        <div class="top"><img id="pt-img" alt=""><div><div class="nm"><input id="pt-name" type="text" aria-label="Nama peliharaan" autocomplete="off" spellcheck="false"><button id="pt-pen" class="btn" type="button">Rename</button></div><p id="pt-sub"></p><p id="pt-stat" role="status"></p></div></div>
+        <div id="pt-bars"></div><p id="pt-fav"></p><p id="pt-trait"></p>
+        <div id="pt-cmds" role="group" aria-label="Perintah"></div>
+        <div id="pt-mount" hidden><p id="pt-spec"></p><p id="pt-skill"></p><p id="pt-why"></p><div id="pt-saddle"></div></div>
+        <div id="pt-acts"><button id="pt-ride" class="btn main" type="button">Mount</button><button id="pt-feed" class="btn main" type="button">Feed</button><button id="pt-heal" class="btn main" type="button">Rawat</button><button id="pt-bag" class="btn" type="button">Tas</button><button id="pt-home" class="btn" type="button">Jadikan rumah</button><button id="pt-act" class="btn" type="button"></button><button id="pt-free" class="btn" type="button">Release</button></div>
+      </div>
+      <div id="pt-store">
+        <div class="bar"><button id="pt-back" class="btn" type="button">Kembali</button><div id="pt-qty" role="group" aria-label="Jumlah tiap ketukan"></div></div>
+        <div class="two"><div><h3 id="pt-bname"></h3><p id="pt-bcap"></p><div id="pt-pgrid" class="pgrid"></div></div><div><h3>Tasmu</h3><p id="pt-icap"></p><div id="pt-igrid" class="pgrid"></div></div></div>
+      </div>
+    </section>
+    <div id="craft" role="dialog" aria-labelledby="cr-title" hidden>
+      <header><h2 id="cr-title">Crafting</h2><p id="cr-where"></p><button id="cr-pack" class="btn" type="button" hidden></button><button id="cr-close" class="btn ico" type="button" aria-label="Tutup crafting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <nav id="cr-tabs" aria-label="Kategori crafting"></nav>
+      <div id="cr-list" role="group" aria-label="Daftar resep"></div>
+      <section id="cr-detail" aria-label="Detail resep">
+        <div id="cr-body"><div class="top"><img id="cr-img" alt=""><div><h3 id="cr-name"></h3><p id="cr-sub"></p></div></div><p id="cr-desc"></p><ul id="cr-mats"></ul><p id="cr-status" role="status"></p></div>
+        <div id="cr-act"><button id="cr-less" class="btn" type="button" aria-label="Kurangi jumlah">−</button><output id="cr-n" aria-label="Jumlah">1</output><button id="cr-more" class="btn" type="button" aria-label="Tambah jumlah">+</button><button id="cr-go" class="btn" type="button">Craft</button></div>
+        <div id="cr-work" hidden><p><b id="cr-wname"></b><span id="cr-left"></span></p><div id="cr-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan crafting"><i id="cr-fill"></i></div><button id="cr-cancel" class="btn" type="button">Cancel</button></div>
+      </section>
+    </div>
+    <div id="cook" role="dialog" aria-labelledby="ck-title" hidden>
+      <header><h2 id="ck-title">Memasak</h2><p id="ck-where"></p><button id="ck-pot" class="btn" type="button" hidden>Lepas pot</button><button id="ck-fire" class="btn" type="button" hidden>Padamkan</button><button id="ck-close" class="btn ico" type="button" aria-label="Tutup menu memasak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+      <nav id="ck-tabs" aria-label="Cara memasak"></nav>
+      <div id="ck-list" role="group" aria-label="Daftar masakan"></div>
+      <section id="ck-detail" aria-label="Detail masakan">
+        <div id="ck-body"><div class="top"><img id="ck-img" alt=""><div><h3 id="ck-name"></h3><p id="ck-sub"></p></div></div><p id="ck-desc"></p><p id="ck-fx" class="fx"></p><ul id="ck-mats"></ul><p id="ck-status" role="status"></p></div>
+        <div id="ck-act"><button id="ck-less" class="btn" type="button" aria-label="Kurangi porsi">−</button><output id="ck-n" aria-label="Porsi">1</output><button id="ck-more" class="btn" type="button" aria-label="Tambah porsi">+</button><button id="ck-go" class="btn" type="button">Cook</button></div>
+        <div id="ck-work" hidden><p><b id="ck-wname"></b><span id="ck-left"></span></p><div id="ck-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan memasak"><i id="ck-fill"></i></div><button id="ck-cancel" class="btn" type="button">Cancel</button></div>
+      </section>
+    </div>
+    <div id="build" hidden>
+      <div id="bd-top"><nav id="bd-cats" aria-label="Kategori bangunan"></nav><button id="bd-base" class="btn" type="button">Markas</button><button id="bd-exit" class="btn ico" type="button" aria-label="Keluar dari mode bangun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div id="bd-list" role="group" aria-label="Bagian bangunan"></div>
+      <section id="bd-info" aria-label="Detail bangunan"><h3 id="bd-name"></h3><p id="bd-note"></p><ul id="bd-mats"></ul><div id="bd-acts" hidden><button id="bd-build" class="btn" type="button">Bangun</button><button id="bd-fix" class="btn" type="button">Perbaiki</button><button id="bd-up" class="btn" type="button">Tingkatkan</button><button id="bd-move" class="btn" type="button">Pindahkan</button><button id="bd-raze" class="btn" type="button">Bongkar</button></div></section>
+      <p id="bd-why" role="status"></p><p id="bd-keys">Klik pasang · Q/E putar · F rangka · V kelola · Esc batal</p>
+      <button id="bd-place" class="bdr" type="button">Pasang</button><button id="bd-rot" class="bdr" type="button">Putar</button><button id="bd-frame" class="bdr" type="button">Rangka</button><button id="bd-manage" class="bdr" type="button" aria-pressed="false">Kelola</button><button id="bd-cancel" class="bdr" type="button">Batal</button>
+    </div>
+    <div id="farm" hidden>
+      <div id="fm-top"><button id="fm-new" class="btn" type="button" aria-pressed="false">Buat Lahan</button><button id="fm-chain" class="btn" type="button" aria-pressed="true" title="Lanjutkan pekerjaan yang sama ke petak berikutnya">Beruntun</button><button id="fm-bag" class="btn" type="button">Tas</button><button id="fm-fill" class="btn" type="button" hidden>Isi Air</button><span id="fm-can" hidden></span><button id="fm-exit" class="btn ico" type="button" aria-label="Keluar dari mode bertani"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <section id="fm-info" aria-label="Keadaan petak" hidden><h3 id="fm-name"></h3><p>Air <b id="fm-lv"></b></p><div id="fm-w" class="fmb" role="progressbar" aria-label="Air tanah" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="fm-grow"><p>Pertumbuhan</p><div id="fm-g" class="fmb" role="progressbar" aria-label="Pertumbuhan" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><div id="fm-hp"><p>Kesehatan</p><div id="fm-h" class="fmb" role="progressbar" aria-label="Kesehatan tanaman" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><dl id="fm-rows"></dl></section>
+      <div id="fm-list" role="group" aria-label="Pilihan" hidden></div>
+      <p id="fm-why" role="status" hidden></p><p id="fm-keys">E atau klik petak: bekerja · 1–9 pekerjaan lain · N tutup</p>
+      <div id="fm-acts"></div><button id="fm-main" class="bdr" type="button" hidden></button><button id="fm-rot" class="bdr" type="button" hidden>Putar</button><button id="fm-stop" class="bdr" type="button" hidden>Batal</button>
+    </div>
+    <div id="fm-work" hidden><p><b id="fm-wname"></b><span id="fm-wk"></span></p><div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan bertani"><i id="fm-bar"></i></div></div>
+    <div id="bd-work" hidden><p><b id="bd-wname"></b><span id="bd-wk"></span></p><div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan pekerjaan"><i id="bd-fill"></i></div></div>
+    <div id="store" class="bdp" role="dialog" aria-labelledby="st-name" hidden><header><h2 id="st-name"></h2><button class="btn ico" type="button" data-bdclose aria-label="Tutup simpanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="bar"><div id="st-qty" role="group" aria-label="Jumlah yang dipindah"></div><button id="st-all" class="btn" type="button">Simpan sejenis</button></div><div class="two"><section><h3>Isi peti</h3><p id="st-pcap"></p><div id="st-pgrid" class="pgrid"></div></section><section><h3>Tasmu</h3><p id="st-icap"></p><div id="st-igrid" class="pgrid"></div></section></div></div>
+    <div id="base" class="bdp" role="dialog" aria-labelledby="bs-t" hidden><header><h2 id="bs-t">Markas</h2><button class="btn ico" type="button" data-bdclose aria-label="Tutup markas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="nm"><label for="bs-name">Nama</label><input id="bs-name" type="text" maxlength="20" autocomplete="off"><span id="bs-sum"></span></div><p id="bs-none">Belum ada bangunan. Mulai dari fondasi, atau platform di pohon besar.</p><div id="bs-list"></div></div>
+    <div id="bedcard" class="bdp" role="dialog" aria-labelledby="bed-t" hidden><header><h2 id="bed-t">Tempat Tidur</h2><button class="btn ico" type="button" data-bdclose aria-label="Tutup pilihan tidur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p id="bed-st"></p><div id="bed-opts"></div></div>
+    <div id="info" role="status"><b id="in-name"></b><p id="in-text"></p></div>
+  </div>
+
+  <div id="dead" role="alertdialog" aria-labelledby="dead-t" hidden><h2 id="dead-t">You Died</h2><p id="dead-why"></p><button id="respawn" class="btn main" type="button">Respawn</button></div>
+
+  <pre id="stats" hidden></pre>
+  <section id="net" role="dialog" aria-labelledby="net-title" hidden>
+    <header><h2 id="net-title">Multiplayer</h2><div id="net-tabs" role="tablist"></div><p id="net-state" role="status"></p><button id="net-close" class="btn ico" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div id="net-body"></div>
+  </section>
+  <div id="net-ask" role="alertdialog" aria-label="Undangan" hidden></div>
+  <div id="toast2" aria-hidden="true"></div><div id="toast" role="status"></div><div id="tip" role="tooltip" hidden></div>
+  <div id="lay" role="dialog" aria-label="Atur posisi tombol" hidden><p>Seret tombol ke tempat yang nyaman</p><div><button id="lay-set" class="btn" type="button">Tombol tempur</button><button id="lay-reset" class="btn" type="button">Reset</button><button id="lay-done" class="btn main" type="button">Selesai</button></div></div>
+
+  <div id="set" hidden><div role="dialog" aria-modal="true" aria-labelledby="set-t">
+    <div class="head"><h2 id="set-t">Pengaturan</h2><button id="close-set" class="btn">Tutup</button></div>
+    <div id="set-tabs" role="tablist" aria-label="Bagian pengaturan"></div>
+    <div id="set-scroll"><section id="set-gfx"><button id="full" class="btn" type="button" aria-pressed="false">Layar penuh</button></section><section id="set-snd"></section>
+      <section id="set-ctl"><button id="lay-open" class="btn" type="button">Atur posisi tombol</button><dl class="keys"><div><dt>WASD / panah</dt><dd>Bergerak</dd></div><div><dt>Shift</dt><dd>Sprint</dd></div><div><dt>Spasi</dt><dd>Lompat</dd></div><div><dt>L</dt><dd>Panjat pohon</dd></div><div><dt>C</dt><dd>Jongkok</dd></div><div><dt>B</dt><dd>Bangun rumah</dd></div><div><dt>N</dt><dd>Bertani</dd></div><div><dt>U</dt><dd>Karakter dan skill</dd></div><div><dt>T</dt><dd>Nyalakan obor (di gua)</dd></div><div><dt>O</dt><dd>Ganti cahaya</dd></div><div><dt>T (di luar gua)</dt><dd>Jurnal quest</dd></div><div><dt>Y</dt><dd>Penanda skill</dd></div><div><dt>E</dt><dd>Gather / interaksi / berhenti</dd></div><div><dt>I / Tab</dt><dd>Inventory</dd></div><div><dt>R</dt><dd>Crafting</dd></div><div><dt>Z</dt><dd>Duduk / berdiri</dd></div><div><dt>P / K / J</dt><dd>Peliharaan / perintah / panggil</dd></div><div><dt>M</dt><dd>Naik / turun dinosaurus</dd></div><div><dt>F / O (menunggang)</dt><dd>Kemampuan / cargo</dd></div><div><dt>1 – 9</dt><dd>Ganti alat atau senjata</dd></div><div><dt>F</dt><dd>Mode memancing / batal</dd></div><div><dt>E (memancing)</dt><dd>Cast / Hook / Reel</dd></div><div><dt>A D (memancing)</dt><dd>Arah tarikan</dd></div><div><dt>Q (memancing)</dt><dd>Ganti umpan</dd></div><div><dt>X</dt><dd>Jalan / lari</dd></div><div><dt>Tarik mouse</dt><dd>Putar kamera</dd></div><div><dt>Gulir</dt><dd>Zoom</dd></div><div><dt>PgUp / PgDn</dt><dd>Tinggi kamera</dd></div><div><dt>Alt+1 – 5</dt><dd>Pakai hotbar</dd></div></dl>
+      <h3 id="keymap-t">Tombol pertarungan</h3><p id="keymap-p">Ketuk satu tombol, lalu tekan penggantinya di keyboard.</p><div id="keymap" role="group" aria-labelledby="keymap-t"></div><button id="key-reset" class="btn" type="button">Kembalikan tombol awal</button></section><section id="set-game"><h3 id="sv-t">Simpanan</h3><p id="sv-p">Cadangan otomatis dibuat selama kamu bermain.</p><div id="sv-row"><button id="sv-old" class="btn" type="button">Pulihkan cadangan otomatis</button><button id="sv-out" class="btn" type="button">Simpan ke berkas</button><button id="sv-in" class="btn" type="button">Muat dari berkas</button></div></section></div>
+    <div id="set-foot"><button id="to-select" class="btn" type="button">Menu utama</button><button id="unstuck" class="btn" type="button">Saya terjebak</button><button id="set-reset" class="btn" type="button">Kembalikan bagian ini</button></div>
+  </div></div>
+  <div id="dlg" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-text"><h2 id="dlg-t">Mulai permainan baru?</h2><p id="dlg-text"></p><div><button id="dlg-no" class="btn" type="button">Batal</button><button id="dlg-old" class="btn" type="button">Pulihkan yang lama</button><button id="dlg-yes" class="btn main" type="button">Mulai baru</button></div></div></div>
+  <div id="credits" hidden><div role="dialog" aria-modal="true" aria-labelledby="cr-t"><div class="head"><h2 id="cr-t">Kredit</h2><button id="cr-close" class="btn" type="button">Tutup</button></div>
+    <dl><dt>Basis tubuh, rambut, dan pakaian</dt><dd>MakeHuman</dd><dt>Gerak karakter</dt><dd>CMU Motion Capture Database</dd><dt>Mesin 3D</dt><dd>Three.js</dd><dt>Huruf</dt><dd>Barlow</dd><dt>Musik dan suara</dt><dd>Disintesis langsung di browser</dd></dl></div></div>
+  <div id="bye" hidden><div><h2>Primitive Survival World</h2><p>Permainan tersimpan. Tab ini aman untuk ditutup.</p><button id="bye-back" class="btn main" type="button">Kembali ke menu</button></div></div>
+</main>
+<div id="crash" role="alertdialog" aria-modal="true" aria-labelledby="crash-t" aria-describedby="crash-p" hidden><div><h2 id="crash-t"></h2><p id="crash-p"></p><button id="crash-go" class="btn main" type="button">Muat ulang game</button></div></div>
+<div id="fade" role="status" hidden><b id="fade-t"></b></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" data-akar="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Primitive Survival World</title>
+<meta name="description" content="Event yang sedang berlangsung, akan datang, dan sudah selesai di Primitive Survival World.">
+<link rel="canonical" href="https://galurlegend.online/event/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Event Primitive Survival World">
+<meta property="og:description" content="Event yang sedang berlangsung, akan datang, dan sudah selesai di Primitive Survival World.">
+<meta property="og:url" content="https://galurlegend.online/event/">
+<meta property="og:image" content="https://galurlegend.online/gambar/bagikan.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17392b">
+<link rel="icon" href="../ikon-48.png"><link rel="apple-touch-icon" href="../ikon-180.png">
+<link rel="preload" href="../font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../gaya.css">
+</head>
+<body>
+<header>
+  <a class="merek" href="../"><img src="../ikon-96.png" alt="" width="38" height="38">Primitive Survival World</a>
+  <nav aria-label="Menu utama"><a href="../panduan/">Panduan</a><a href="../event/" aria-current=page>Event</a><a href="../status/">Status</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
+</header>
+<main>
+
+<div class="judul"><img src="../gambar/kawanan.webp" alt="" width="1280" height="720"><div><h1>Event</h1><p>Tantangan dan acara untuk para penyintas. Jamnya mengikuti zona waktu perangkatmu.</p></div></div>
+<div class="pita daftar" id="acara"></div>
+</main>
+<footer>
+  <p>Primitive Survival World, game bertahan hidup 3D di galurlegend.online. Musik dan suaranya dibuat langsung di browser. Model tubuh dari MakeHuman, gerak dari CMU Motion Capture Database, mesin 3D Three.js.</p>
+  <div><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/">Status dan versi</a><a href="../privasi/">Privasi</a><span data-kontak hidden><a href="#">Hubungi kami</a></span></div>
+</footer>
+<script src="../info.js"></script>
+<script src="../situs.js"></script>
+<script>
+{
+  const gbr = e => e.gambar ? `<img src="../${esc(e.gambar)}" alt="" loading="lazy">` : '<img src="../gambar/malam.webp" alt="" loading="lazy">';
+  const kartu = e => `<article class="acara">${gbr(e)}<div><h3>${esc(e.judul)}</h3><p class="saat">${tgl(waktu(e.mulai))} sampai ${tgl(waktu(e.selesai))}</p><p>${esc(e.isi)}</p>${e.cara?.length ? `<ol>${e.cara.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}${e.hadiah ? `<p><b>Hadiah:</b> ${esc(e.hadiah)}</p>` : ''}</div></article>`;
+  const A = [...INFO.event].sort(urut), bag = (k, j) => { const x = A.filter(e => tahap(e) === k); if (k === 'lewat') x.reverse(); return x.length ? `<h2>${j}</h2>${x.map(kartu).join('')}` : ''; };
+  const ada = bag('kini', 'Sedang berlangsung') + bag('nanti', 'Akan datang');
+  document.getElementById('acara').innerHTML = (ada || `<div class="kosong"><img src="../gambar/malam.webp" alt="Para penyintas berkumpul di api unggun" width="1600" height="900"><div><h2>Belum ada event</h2><p>Event berikutnya diumumkan di halaman ini. Sementara menunggu, di dalam game ada Daily Quest dari para penyintas yang berganti setiap hari pulau.</p><a class="tombol utama" href="../main/">Main sekarang</a></div></div>`) + bag('lewat', 'Sudah selesai');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* INFO SITUS. Cukup ubah berkas ini untuk mengatur event, maintenance, dan kabar versi.
+   Di GitHub: buka info.js, klik ikon pensil, ubah isinya, lalu Commit changes. Situs ikut berubah dalam beberapa menit.
+   Semua waktu ditulis dalam WIB dengan bentuk 'TAHUN-BULAN-TANGGAL JAM:MENIT', contoh '2027-01-31 20:00'. */
+const INFO = {
+  versi: '1.0.0',
+
+  /* Alamat server multiplayer, contoh 'wss://main.galurlegend.online/ws'. Kosong = multiplayer online belum dibuka. */
+  server: '',
+
+  /* Kontak untuk pemain: tautan WhatsApp, Discord, atau 'mailto:alamat@email'. Kosong = tidak ditampilkan. */
+  kontak: '',
+
+  /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tertulis masih diuji. */
+  apk: '',
+
+  /* EVENT. Yang berlangsung, akan datang, dan selesai dipilah sendiri menurut waktunya. Salin contoh ini ke dalam [ ]:
+     { judul: 'Lomba rumah pohon', mulai: '2027-02-01 08:00', selesai: '2027-02-07 22:00', gambar: 'gambar/panjat.webp',
+       isi: 'Bangun rumah pohon terbaikmu.', cara: ['Bangun rumahnya', 'Ambil tangkapan layar', 'Kirim ke kami'], hadiah: 'Ditampilkan di halaman depan' }, */
+  event: [
+  ],
+
+  /* MAINTENANCE. Pengumuman tampil di semua halaman mulai 3 hari sebelumnya.
+     tutup: true  = game tidak bisa dibuka selama waktu itu. tutup: false = hanya pengumuman. Salin contoh ini ke dalam [ ]:
+     { judul: 'Pembaruan versi 1.1', mulai: '2027-02-10 22:00', selesai: '2027-02-11 01:00', tutup: true, isi: 'Simpananmu tetap aman.' }, */
+  maintenance: [
+  ],
+
+  /* Masalah yang sudah diketahui. */
+  masalah: [
+    'Saat menunggang di semak lebat, daun bisa menutupi kamera sebentar.',
+    'Hewan kadang berdiri terlalu rapat dengan karaktermu.'
+  ],
+
+  /* Riwayat versi, yang terbaru di atas. */
+  riwayat: [
+    { versi: '1.0.0', tanggal: '2027-01-01', isi: ['Primitive Survival World bisa dimainkan di galurlegend.online', 'Waktu muat lebih singkat', 'Cadangan simpanan otomatis, serta simpan dan muat dari berkas di Pengaturan', 'Mode grafis Rendah, Sedang, dan Tinggi, ditambah pilihan batas FPS'] }
+  ]
+};

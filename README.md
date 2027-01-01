@@ -1,13 +1,22 @@
-# Galur Legend
+# galurlegend.online
 
-Library game buatan sendiri: https://galurlegend.online
+Situs resmi Primitive Survival World. Situs statis tanpa proses build, dilayani GitHub Pages dari cabang `main`. Coba di komputer: `python3 -m http.server`.
 
-- Situs statis tanpa proses build. Buka lewat server lokal: `python3 -m http.server`.
-- Daftar game dibaca dari `game.js`.
+## Mengatur event, maintenance, dan kabar
 
-## Menambah game
+Semuanya ada di **`info.js`**, lengkap dengan contoh yang bisa disalin. Di GitHub: buka berkasnya, klik ikon pensil, ubah, lalu Commit changes. Perubahan tampil dalam beberapa menit.
 
-1. Taruh folder gamenya di sini, misalnya `nama-game/`, berisi `index.html`, gambar sampul, dan berkas `.apk` kalau ada.
-2. Tambah satu entri di `game.js`. Penjelasan tiap baris ada di bagian atas berkas itu.
+| Yang diatur | Bagian di `info.js` |
+|---|---|
+| Event | `event` |
+| Maintenance, termasuk menutup game sementara | `maintenance` |
+| Riwayat versi dan masalah yang diketahui | `riwayat`, `masalah` |
+| Server multiplayer, kontak, dan berkas APK | `server`, `kontak`, `apk` |
 
-Isi lama situs ini (belajar Mobile Legends) masih ada di riwayat Git, terakhir di commit `7cea459`.
+## Isi folder
+
+- `main/` game siap pakai. Jangan diubah langsung; berkas ini hasil build dari proyek game.
+- `panduan/`, `event/`, `status/`, `privasi/` halaman situs. `gaya.css` dan `situs.js` dipakai bersama.
+- `panduan/data.js` resep yang diambil dari data game.
+
+Situs lama (library game) tersimpan di cabang `arsip-situs-lama`.

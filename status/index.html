@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id" data-akar="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Primitive Survival World</title>
+<meta name="description" content="Status game dan server, jadwal maintenance, masalah yang diketahui, dan riwayat versi.">
+<link rel="canonical" href="https://galurlegend.online/status/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Status Primitive Survival World">
+<meta property="og:description" content="Status game dan server, jadwal maintenance, masalah yang diketahui, dan riwayat versi.">
+<meta property="og:url" content="https://galurlegend.online/status/">
+<meta property="og:image" content="https://galurlegend.online/gambar/bagikan.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17392b">
+<link rel="icon" href="../ikon-48.png"><link rel="apple-touch-icon" href="../ikon-180.png">
+<link rel="preload" href="../font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../gaya.css">
+</head>
+<body>
+<header>
+  <a class="merek" href="../"><img src="../ikon-96.png" alt="" width="38" height="38">Primitive Survival World</a>
+  <nav aria-label="Menu utama"><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/" aria-current=page>Status</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
+</header>
+<main>
+
+<div class="judul"><img src="../gambar/badai.webp" alt="" width="1600" height="900"><div><h1 id="s-judul">Status game</h1><p id="s-isi">Memeriksa keadaan game.</p></div></div>
+<section class="pita">
+  <h2>Sekarang</h2>
+  <ul class="cek"><li>Game di browser <strong id="c-web">Memeriksa</strong></li><li>Server multiplayer <strong id="c-net">Memeriksa</strong></li><li>Aplikasi Android <strong id="c-apk">Memeriksa</strong></li></ul>
+</section>
+<section class="pita senja"><h2>Jadwal maintenance</h2><div id="s-rawat" class="daftar" style="margin-top:18px"></div></section>
+<section class="pita dua">
+  <div class="riwayat"><h2>Riwayat versi</h2><div id="s-versi"></div></div>
+  <div class="riwayat"><h2>Masalah yang diketahui</h2><ul id="s-masalah" style="margin-top:18px"></ul></div>
+</section>
+</main>
+<footer>
+  <p>Primitive Survival World, game bertahan hidup 3D di galurlegend.online. Musik dan suaranya dibuat langsung di browser. Model tubuh dari MakeHuman, gerak dari CMU Motion Capture Database, mesin 3D Three.js.</p>
+  <div><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/">Status dan versi</a><a href="../privasi/">Privasi</a><span data-kontak hidden><a href="#">Hubungi kami</a></span></div>
+</footer>
+<script src="../info.js"></script>
+<script src="../situs.js"></script>
+<script>
+{
+  const $ = i => document.getElementById(i), isi = (i, t, w) => { $(i).textContent = t; $(i).style.setProperty('--w', w); }, H = '#2f9e5b', M = '#cf3a14', A = '#8a9a90';
+  const jalan = tutup;
+  if (jalan) { $('s-judul').textContent = 'Sedang maintenance'; $('s-isi').textContent = `${jalan.isi ? jalan.isi + ' ' : ''}Game dibuka lagi ${tgl(waktu(jalan.selesai))}.`; isi('c-web', 'Ditutup sementara', M); }
+  else fetch('../main/app.js', { method: 'HEAD', cache: 'no-store' }).then(r => { if (!r.ok) throw 0; $('s-isi').textContent = 'Game bisa dimainkan seperti biasa.'; isi('c-web', 'Bisa dimainkan', H); }).catch(() => { $('s-isi').textContent = 'Game tidak bisa dihubungi dari perangkatmu. Periksa internetmu, lalu muat ulang halaman ini.'; isi('c-web', 'Tidak bisa dihubungi', M); });
+  if (!INFO.server) isi('c-net', 'Belum dibuka', A);
+  else fetch(INFO.server.replace(/^ws/, 'http').replace(/\/ws$/, '/health'), { cache: 'no-store' }).then(r => r.json()).then(d => isi('c-net', `Online, ${Number(d.online) || 0} pemain`, H)).catch(() => isi('c-net', 'Tidak bisa dihubungi', M));
+  isi('c-apk', 'Masih diuji', A);
+  if (INFO.apk) { const a = document.createElement('a'); a.href = '../' + INFO.apk; a.download = ''; a.textContent = `Unduh APK ${INFO.versi}`; $('c-apk').replaceChildren(a); $('c-apk').style.setProperty('--w', H); }
+  const R = INFO.maintenance.filter(m => tahap(m) !== 'lewat').sort(urut);
+  $('s-rawat').innerHTML = R.length ? R.map(m => `<div><h3>${esc(m.judul)}</h3><p><b>${tgl(waktu(m.mulai))}</b> sampai <b>${tgl(waktu(m.selesai))}</b></p><p>${esc(m.isi)} ${m.tutup ? 'Game ditutup selama maintenance.' : 'Game tetap bisa dimainkan.'}</p></div>`).join('') : '<p>Tidak ada maintenance yang dijadwalkan. Jadwalnya akan diumumkan di semua halaman situs ini.</p>';
+  $('s-versi').innerHTML = INFO.riwayat.map(v => `<h3 style="margin-top:20px">Versi ${esc(v.versi)}</h3><p class="saat">${new Date(v.tanggal + 'T12:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p><ul>${v.isi.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+  $('s-masalah').innerHTML = INFO.masalah.map(x => `<li>${esc(x)}</li>`).join('') || '<li>Tidak ada masalah yang dilaporkan.</li>';
+}
+</script>
+</body>
+</html>

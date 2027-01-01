@@ -1,54 +1,93 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-akar="./">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galur Legend: library game</title>
-<meta name="description" content="Library game buatan sendiri. Mainkan gratis langsung di browser, atau unduh APK untuk HP Android.">
+<title>Primitive Survival World</title>
+<meta name="description" content="Game bertahan hidup 3D di pulau dinosaurus. Kumpulkan bahan, bangun rumah, jinakkan dan tunggangi dinosaurus. Gratis di browser HP dan komputer.">
 <link rel="canonical" href="https://galurlegend.online/">
-<meta property="og:title" content="Galur Legend: library game">
-<meta property="og:description" content="Mainkan gratis langsung di browser, atau unduh APK untuk HP Android.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Primitive Survival World">
+<meta property="og:description" content="Game bertahan hidup 3D di pulau dinosaurus. Kumpulkan bahan, bangun rumah, jinakkan dan tunggangi dinosaurus. Gratis di browser HP dan komputer.">
 <meta property="og:url" content="https://galurlegend.online/">
-<meta property="og:image" content="https://galurlegend.online/bagikan.png?v=3">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="theme-color" content="#0f6470">
-<link rel="icon" href="ikon.svg?v=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="preload" href="font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css?v=3">
+<meta property="og:image" content="https://galurlegend.online/gambar/bagikan.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17392b">
+<link rel="icon" href="./ikon-48.png"><link rel="apple-touch-icon" href="./ikon-180.png">
+<link rel="preload" href="./font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./gaya.css">
 </head>
 <body>
 <header>
-  <a class="merek" href="./"><img src="ikon.svg?v=2" alt="" width="34" height="34">Galur Legend</a>
-  <nav aria-label="Menu utama"><a href="#game">Game</a><a href="#pasang">Pasang APK</a></nav>
+  <a class="merek" href="./"><img src="./ikon-96.png" alt="" width="38" height="38">Primitive Survival World</a>
+  <nav aria-label="Menu utama"><a href="./panduan/">Panduan</a><a href="./event/">Event</a><a href="./status/">Status</a><a class="tombol utama" href="./main/" data-main>Main</a></nav>
 </header>
 <main>
-  <section class="depan">
-    <div class="kata">
-      <h1>Game buatan saya, siap dimainkan.</h1>
-      <p>Gratis dan langsung jalan di browser. Mau dimainkan tanpa internet? Pasang APK-nya di HP Android.</p>
-      <div id="utama"></div>
-    </div>
-    <div class="sampul" id="sampul"></div>
-  </section>
-  <section class="rak" id="game">
-    <h2>Semua game</h2>
-    <div id="daftar"></div>
-  </section>
-  <section class="pasang" id="pasang">
-    <h2>Pasang APK di HP Android</h2>
-    <ol>
-      <li><b>Unduh</b>Ketuk Unduh APK pada game yang kamu mau, lalu buka berkasnya.</li>
-      <li><b>Izinkan</b>Kalau diminta, izinkan pemasangan dari browser yang kamu pakai.</li>
-      <li><b>Mainkan</b>Play Protect bisa memberi peringatan karena game ini tidak berasal dari Play Store.</li>
-    </ol>
-    <p>Progres di web dan di APK tersimpan terpisah.</p>
-  </section>
+
+<section class="depan">
+  <img src="./gambar/tunggang.webp" alt="Penyintas menunggangi Triceratops di antara pohon palem saat senja" width="1600" height="900" fetchpriority="high">
+  <div class="kata">
+    <h1>Terdampar di pulau dinosaurus. Bertahanlah.</h1>
+    <p>Cari makan, bangun rumah, lalu jinakkan dinosaurus dan tunggangi. Game bertahan hidup 3D berbahasa Indonesia, gratis di browser.</p>
+    <p class="aksi"><a class="tombol utama" href="./main/" data-main="besar">Main sekarang</a><a class="tombol" href="#trailer">Tonton trailer</a></p>
+    <p class="kecil">Untuk HP dan komputer. Unduhan pertama sekitar 15 MB. Di HP, putar layar ke posisi mendatar.</p>
+  </div>
+</section>
+<section class="pita">
+  <h2>Mulai dari ranting dan batu</h2>
+  <div class="cerita"><figure><img src="./gambar/tebang.webp" alt="Penyintas menebang pohon palem dengan kapak" width="1280" height="720" loading="lazy"><figcaption><b>Kumpulkan dan buat alat</b>Tebang pohon, tambang batu, cabut serat. Dari bahan itu kamu membuat kapak, tombak, obor, sampai pelana.</figcaption></figure><figure><img src="./gambar/buru.webp" alt="Penyintas menghadapi babi hutan dengan tombak" width="1280" height="720" loading="lazy"><figcaption><b>Berburu atau diburu</b>Babi hutan menyeruduk kalau kamu terlalu dekat. Lawan dengan tombak, busur, atau perangkap.</figcaption></figure><figure><img src="./gambar/panjat.webp" alt="Penyintas memanjat batang pohon besar" width="1280" height="720" loading="lazy"><figcaption><b>Panjat pohon</b>Petik buah, intai pulau dari atas, atau menghindar dari hewan yang mengejar.</figcaption></figure><figure><img src="./gambar/rumah.webp" alt="Rumah kayu beratap jerami di tepi sungai" width="1280" height="720" loading="lazy"><figcaption><b>Bangun rumahmu sendiri</b>Susun fondasi, dinding, dan atap di tanah. Di pohon besar kamu bisa membangun rumah pohon.</figcaption></figure><figure><img src="./gambar/malam.webp" alt="Para penyintas duduk mengelilingi api unggun pada malam hari" width="1280" height="720" loading="lazy"><figcaption><b>Bertahan melewati malam</b>Malam gelap dan dingin. Nyalakan api, masak makanan, dan kenali 13 penyintas lain di lima tempat.</figcaption></figure><figure><img src="./gambar/badai.webp" alt="Penyintas berdiri di pantai saat hujan badai" width="1280" height="720" loading="lazy"><figcaption><b>Hadapi cuaca</b>Hujan membasahi pakaian, badai membawa petir. Cari tempat berteduh sebelum tubuhmu kedinginan.</figcaption></figure></div>
+</section>
+<section class="pita senja" id="dinosaurus">
+  <div class="dino">
+    <div class="pilih" role="group" aria-label="Pilih dinosaurus"></div>
+    <img class="potret" id="d-gambar" src="./gambar/triceratops.webp" alt="Triceratops" width="1000" height="560">
+    <div aria-live="polite"><h2 id="d-nama">Triceratops</h2><dl id="d-bar"></dl><p id="d-isi"></p></div>
+  </div>
+</section>
+<section class="pita">
+  <h2>Satu pulau, banyak yang bisa dicari</h2>
+  <ul class="angka"><li><b>7</b>wilayah, dari pantai sampai rawa</li><li><b>3</b>gua berisi mineral langka</li><li><b>128</b>resep alat, pakaian, dan masakan</li><li><b>46</b>quest dari para penyintas</li><li><b>11</b>jenis ikan di sungai, danau, rawa, dan laut</li></ul>
+</section>
+<section class="pita hijau" id="trailer">
+  <div class="film"><div><h2>Lihat pulaunya dalam 24 detik</h2><p>Semua adegan direkam langsung dari dalam game.</p></div>
+  <video controls preload="none" playsinline poster="./gambar/gallimimus-lari.webp" src="./gambar/trailer.mp4" aria-label="Trailer Primitive Survival World"></video></div>
+</section>
+<section class="pita kabar">
+  <div><h2>Event</h2><div id="k-event"></div><a class="tombol" href="./event/">Lihat semua event</a></div>
+  <div><h2>Versi terbaru</h2><div id="k-versi"></div><a class="tombol" href="./status/">Status dan riwayat versi</a></div>
+</section>
 </main>
-<footer>Galur Legend</footer>
-<noscript><p class="tanpa">Daftar game membutuhkan JavaScript. <a href="terkunci/">Buka game Terkunci</a></p></noscript>
-<script src="game.js?v=5"></script>
-<script src="app.js?v=3"></script>
+<footer>
+  <p>Primitive Survival World, game bertahan hidup 3D di galurlegend.online. Musik dan suaranya dibuat langsung di browser. Model tubuh dari MakeHuman, gerak dari CMU Motion Capture Database, mesin 3D Three.js.</p>
+  <div><a href="./panduan/">Panduan</a><a href="./event/">Event</a><a href="./status/">Status dan versi</a><a href="./privasi/">Privasi</a><span data-kontak hidden><a href="#">Hubungi kami</a></span></div>
+</footer>
+<script src="./info.js"></script>
+<script src="./situs.js"></script>
+<script>
+{
+  const D = [
+    ['Triceratops', 6.5, 120, 'Charge', 'Menerjang lurus, melempar musuh, dan merobohkan pohon kecil.', 'Sangat sulit dijinakkan. Suka Plant Bait.'],
+    ['Gallimimus', 9.8, 150, 'Burst', 'Lajunya melonjak 35% selama 4,5 detik. Tunggangan tercepat di pulau.', 'Cukup sulit dijinakkan. Suka serangga.'],
+    ['Parasaurolophus', 7.9, 125, 'Alert Call', 'Menandai hewan berbahaya sampai 40 meter.', 'Paling mudah dijinakkan, dan bisa ditunggangi tanpa pelana.'],
+    ['Stegosaurus', 4.4, 140, 'Defend', 'Bertahan sehingga luka tinggal seperempatnya. Lambat, tetapi kokoh.', 'Sulit dijinakkan. Suka jamur.'],
+    ['Iguanodon', 7.2, 130, 'Kick', 'Menendang musuh di belakang dan samping.', 'Cukup sulit dijinakkan. Suka buah liar.']
+  ];
+  const $ = i => document.getElementById(i), P = document.querySelector('.pilih');
+  P.innerHTML = D.map((d, i) => `<button type="button" data-i="${i}">${d[0]}</button>`).join('');
+  const koma = n => String(n).replace('.', ',');
+  const tampil = i => {
+    const d = D[i], g = $('d-gambar'); g.src = `gambar/${d[0].toLowerCase()}.webp`; g.alt = d[0]; $('d-nama').textContent = d[0];
+    $('d-bar').innerHTML = `<dt>Sprint</dt><dd class="bar"><i style="width:${d[1] * 10}%"></i></dd><dd>${koma(d[1])} m/dtk</dd><dt>Stamina</dt><dd class="bar"><i style="width:${d[2] / 1.5}%"></i></dd><dd>${d[2]}</dd>`;
+    $('d-isi').innerHTML = `<b>${d[3]}.</b> ${d[4]} ${d[5]}`;
+    for (const b of P.children) b.setAttribute('aria-pressed', b.dataset.i == i);
+  };
+  P.addEventListener('click', e => { const b = e.target.closest('button'); if (b) tampil(b.dataset.i); });
+  tampil(0);
+  const e = INFO.event.filter(x => tahap(x) !== 'lewat').sort(urut)[0];
+  $('k-event').innerHTML = e ? `<h3>${esc(e.judul)}</h3><p>${tahap(e) === 'kini' ? 'Berlangsung sampai ' + tgl(waktu(e.selesai)) : 'Mulai ' + tgl(waktu(e.mulai))}</p><p>${esc(e.isi)}</p>` : '<p>Belum ada event yang dijadwalkan. Event berikutnya diumumkan di sini.</p>';
+  const v = INFO.riwayat[0];
+  if (v) $('k-versi').innerHTML = `<h3>Versi ${esc(v.versi)}</h3><ul>${v.isi.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+</script>
 </body>
 </html>

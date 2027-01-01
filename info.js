@@ -2,7 +2,7 @@
    Di GitHub: buka info.js, klik ikon pensil, ubah isinya, lalu Commit changes. Situs ikut berubah dalam beberapa menit.
    Semua waktu ditulis dalam WIB dengan bentuk 'TAHUN-BULAN-TANGGAL JAM:MENIT', contoh '2027-01-31 20:00'. */
 const INFO = {
-  versi: '1.0.6',
+  versi: '1.0.7',
 
   /* Alamat server multiplayer, contoh 'wss://main.galurlegend.online/ws'. Kosong = multiplayer online belum dibuka. */
   server: '',
@@ -11,7 +11,7 @@ const INFO = {
   kontak: '',
 
   /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tombol unduh disembunyikan. */
-  apk: 'unduh/PrimitiveSurvivalWorld-1.0.6.apk',
+  apk: 'unduh/PrimitiveSurvivalWorld-1.0.7.apk',
 
   /* EVENT. Yang berlangsung, akan datang, dan selesai dipilah sendiri menurut waktunya. Salin contoh ini ke dalam [ ]:
      { judul: 'Lomba rumah pohon', mulai: '2027-02-01 08:00', selesai: '2027-02-07 22:00', gambar: 'gambar/panjat.webp',
@@ -33,6 +33,7 @@ const INFO = {
 
   /* Riwayat versi, yang terbaru di atas. */
   riwayat: [
+    { versi: '1.0.7', tanggal: '2027-01-01', isi: ['Kotak tutorial lebih kecil dan pindah ke sisi kiri, jadi karakter dan objek di depannya tidak tertutup', 'Suara langkah di pasir pantai lebih lembut dan lebih pelan'] },
     { versi: '1.0.6', tanggal: '2027-01-01', isi: ['Pulau baru: Pulau Rimba Tua, hutan lebat dengan kayu besi, jamur cahaya, Rusa Purba, dan Babi Taring Tua', 'Perahu layar di dermaga Pantai Timur untuk menyeberang pulang pergi', 'Tujuh tempat baru dengan peti tersembunyi, dan lima quest baru', 'Peta, navigasi, bangunan, dan peliharaan berfungsi di kedua pulau'] },
     { versi: '1.0.5', tanggal: '2027-01-01', isi: ['Tutorial pemain baru dalam tujuh bagian: bergerak, mengumpulkan bahan, tas, membuat kapak, kondisi tubuh, dan membangun', 'Kemajuan tutorial tersimpan, bisa dilewati kapan saja, dan bisa dilanjutkan nanti', 'Survival Guide di Pengaturan untuk membaca ulang atau memainkan satu bagian'] },
     { versi: '1.0.4', tanggal: '2027-01-01', isi: ['Jumlah bahan di Crafting dan Memasak tidak lagi tertutup di tepi kanan', 'Di HP, daftar bahan tampil di atas deskripsi', 'Tulisan tab yang dipilih terbaca jelas di layar sentuh'] },

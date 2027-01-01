@@ -584,3 +584,11 @@ body.gbar{--gs:48px}#gd-modal,#sguide{position:absolute;inset:0;z-index:29;displ
 body.gbar[data-screen=play] #toast{top:auto;bottom:calc(14px + var(--sb))}#gd-modal .btn:not(.main){background:#3a2a1b;border-color:#6b5236}
 #sguide .head{padding:0}:is(#gd-modal,#sguide):not([hidden])~:is(#toast,#toast2){visibility:hidden}#sguide .btn{background:#3a2a1b;border-color:#6b5236}#sguide .btn.main{background:#d9b26a;border-color:#d9b26a;color:#241a11}
 @media (max-aspect-ratio:21/20){body.gbar[data-screen=play] #toast{bottom:auto;top:calc(74px + var(--st))}}
+
+/* kartu tutorial: ringkas, di kiri, tidak menutupi karakter dan objek */
+#guide:not(.bar){width:min(264px,calc(100vw - 24px));padding:5px 11px 9px;background:rgba(36,26,17,.84)}#guide:not(.bar) p{min-height:26px;font-size:14px}#guide:not(.bar) h3{font-size:18px}#guide:not(.bar) #gd-p{font-size:15px;line-height:1.25}#guide:not(.bar) #gd-k svg{width:20px;height:20px}#guide:not(.bar) #gd-l{margin-top:7px}#guide:not(.bar) #gd-l li{height:4px}#guide:not(.bar) #gd-l li svg{width:12px;height:12px;top:-4px;margin-left:-6px}
+#guide:not(.bar) #gd-i{margin-bottom:5px;padding-bottom:5px;font-size:14px;line-height:1.25}
+.guiding:not(.gbar) #qtrack{visibility:hidden}
+@media(max-height:480px){#guide:not(.bar){width:236px;padding:3px 9px 7px}#guide:not(.bar) h3{font-size:17px}#guide:not(.bar) #gd-p{font-size:14px;line-height:1.2}}
+@media(max-width:600px) and (min-height:600px){#guide:not(.bar){width:min(330px,calc(100vw - 24px))}}
+@media(max-height:480px){#guide.ask:not(.bar){width:322px}#guide.ask:not(.bar) #gd-p{padding-right:96px;min-height:36px}#guide.ask:not(.bar) #gd-ok{position:absolute;right:9px;bottom:16px;margin:0;padding:0 12px;min-height:44px}#guide.ask.tip:not(.bar) #gd-ok{bottom:8px}}

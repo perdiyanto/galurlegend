@@ -545,3 +545,14 @@ body[data-screen=home] #stage::after{content:"";position:absolute;inset:0;pointe
 #crash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#16201b;text-align:center}#crash[hidden]{display:none}#crash>div{width:min(460px,100%)}#crash p{margin:10px 0 18px;line-height:1.45;overflow-wrap:anywhere}#crash .btn{min-height:44px}
 body.app #full{display:none}
 #set-foot .btn{padding-inline:8px;white-space:normal;line-height:1.15}
+
+/* Panduan pemain baru */
+#guide{position:absolute;left:0;top:0;width:min(300px,calc(100vw - 24px));padding:9px 12px 11px;border:1px solid #d9b26a;border-radius:8px;background:rgba(36,26,17,.95);color:#f3ead8;z-index:28;pointer-events:none}#guide[hidden],#gd-ring[hidden],#gd-tree[hidden]{display:none}#guide.tip{border-color:#7a5d3c}
+#guide p{display:flex;align-items:center;gap:10px;margin:0;min-height:28px;color:#e2c48e;font-size:15px;font-weight:600}#gd-c{margin-left:auto;font-style:normal;color:#fff3d6}#gd-x{margin:-9px -12px -6px auto;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;pointer-events:auto}#gd-c:not([hidden])+#gd-x{margin-left:0}#gd-x svg{width:18px;height:18px;stroke:#f3ead8;stroke-width:2.2;fill:none;stroke-linecap:round}
+#guide h3{margin:0 0 3px;font-size:21px;line-height:1.1}#gd-p{font-size:16px;line-height:1.3}#gd-ok{margin-top:9px;min-height:44px;padding:0 16px;font-size:16px;background:#3a2a1b;border-color:#6b5236;pointer-events:auto}#gd-ok.main{background:#d9b26a;color:#241a11}
+#gd-ring{position:absolute;left:0;top:0;border:3px solid #ffd98a;z-index:27;pointer-events:none;animation:gdr 1.3s ease-in-out infinite}@keyframes gdr{50%{box-shadow:0 0 0 7px rgba(255,217,138,.28)}}
+#gd-tree{position:absolute;left:0;top:0;z-index:4;pointer-events:none}#gd-tree svg{position:absolute;left:-17px;top:-34px;width:34px;height:34px;fill:none;stroke:#ffd98a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000)}#gd-tree[data-dir=l] svg{rotate:90deg}#gd-tree[data-dir=r] svg{rotate:-90deg}#gd-tree b{position:absolute;left:0;bottom:36px;transform:translateX(-50%);padding:1px 7px;border-radius:5px;background:rgba(36,26,17,.9);color:#ffe9bd;font-size:15px;white-space:nowrap}
+.guiding #toast{top:auto;bottom:calc(96px + var(--sb))}.guiding #toast2{top:auto;bottom:calc(144px + var(--sb))}#gd-again{min-height:44px}
+@media(max-height:480px){#guide{width:min(268px,calc(100vw - 24px));padding:7px 10px 9px}#guide h3{font-size:18px}#gd-p{font-size:15px;line-height:1.25}#gd-ok{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){#gd-ring{animation:none}}
+#guide p #gd-ok{margin:-9px -6px -6px auto;min-height:44px;padding:0 8px;border:0;background:none;color:#f3ead8;font-size:15px;text-decoration:underline;text-underline-offset:3px}#gd-c:not([hidden])+#gd-ok{margin-left:0}#gd-c{margin-left:0}#guide p #gd-ok+#gd-x{margin-left:0}#gd-c:not([hidden])+#gd-ok{margin-left:auto}

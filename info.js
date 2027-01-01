@@ -2,7 +2,7 @@
    Di GitHub: buka info.js, klik ikon pensil, ubah isinya, lalu Commit changes. Situs ikut berubah dalam beberapa menit.
    Semua waktu ditulis dalam WIB dengan bentuk 'TAHUN-BULAN-TANGGAL JAM:MENIT', contoh '2027-01-31 20:00'. */
 const INFO = {
-  versi: '1.0.4',
+  versi: '1.0.5',
 
   /* Alamat server multiplayer, contoh 'wss://main.galurlegend.online/ws'. Kosong = multiplayer online belum dibuka. */
   server: '',
@@ -11,7 +11,7 @@ const INFO = {
   kontak: '',
 
   /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tombol unduh disembunyikan. */
-  apk: 'unduh/PrimitiveSurvivalWorld-1.0.4.apk',
+  apk: 'unduh/PrimitiveSurvivalWorld-1.0.5.apk',
 
   /* EVENT. Yang berlangsung, akan datang, dan selesai dipilah sendiri menurut waktunya. Salin contoh ini ke dalam [ ]:
      { judul: 'Lomba rumah pohon', mulai: '2027-02-01 08:00', selesai: '2027-02-07 22:00', gambar: 'gambar/panjat.webp',
@@ -33,6 +33,7 @@ const INFO = {
 
   /* Riwayat versi, yang terbaru di atas. */
   riwayat: [
+    { versi: '1.0.5', tanggal: '2027-01-01', isi: ['Tutorial pemain baru dalam tujuh bagian: bergerak, mengumpulkan bahan, tas, membuat kapak, kondisi tubuh, dan membangun', 'Kemajuan tutorial tersimpan, bisa dilewati kapan saja, dan bisa dilanjutkan nanti', 'Survival Guide di Pengaturan untuk membaca ulang atau memainkan satu bagian'] },
     { versi: '1.0.4', tanggal: '2027-01-01', isi: ['Jumlah bahan di Crafting dan Memasak tidak lagi tertutup di tepi kanan', 'Di HP, daftar bahan tampil di atas deskripsi', 'Tulisan tab yang dipilih terbaca jelas di layar sentuh'] },
     { versi: '1.0.3', tanggal: '2027-01-01', isi: ['Navigasi quest: lacak satu quest dan ikuti rutenya di tanah, minimap, kompas, dan peta', 'Pasang tanda sendiri di peta, atau pilih tempat yang sudah ditemukan sebagai tujuan', 'Berhenti melacak quest sekarang tidak menyala lagi sendiri'] },
     { versi: '1.0.2', tanggal: '2027-01-01', isi: ['Panduan untuk pemain baru: delapan langkah dari berjalan sampai membuat barang pertama', 'Petunjuk singkat saat pertama kali haus, lapar, kehujanan, atau menemukan tempat memancing', 'Tombol Main di situs langsung membuka layar penuh'] },

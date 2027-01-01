@@ -15,12 +15,12 @@
 <meta name="theme-color" content="#17392b">
 <link rel="icon" href="../ikon-48.png"><link rel="apple-touch-icon" href="../ikon-180.png">
 <link rel="preload" href="../font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../gaya.css">
+<link rel="stylesheet" href="../gaya.css?469bcc2d">
 </head>
 <body>
 <header>
   <a class="merek" href="../"><img src="../ikon-96.png" alt="" width="38" height="38">Primitive Survival World</a>
-  <nav aria-label="Menu utama"><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/" aria-current=page>Status</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
+  <nav aria-label="Menu utama"><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/" aria-current=page>Status</a><a href="../#android" data-apk-tombol>Unduh</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
 </header>
 <main>
 
@@ -37,10 +37,10 @@
 </main>
 <footer>
   <p>Primitive Survival World, game bertahan hidup 3D di galurlegend.online. Musik dan suaranya dibuat langsung di browser. Model tubuh dari MakeHuman, gerak dari CMU Motion Capture Database, mesin 3D Three.js.</p>
-  <div><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/">Status dan versi</a><a href="../privasi/">Privasi</a><span data-kontak hidden><a href="#">Hubungi kami</a></span></div>
+  <div><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/">Status dan versi</a><a href="../#android" data-apk-tombol>Unduh APK</a><a href="../privasi/">Privasi</a><span data-kontak hidden><a href="#">Hubungi kami</a></span></div>
 </footer>
-<script src="../info.js"></script>
-<script src="../situs.js"></script>
+<script>document.write('<script src="../info.js?' + Math.floor(Date.now() / 6e4) + '"><\/script>')</script>
+<script src="../situs.js?72c7330d"></script>
 <script>
 {
   const $ = i => document.getElementById(i), isi = (i, t, w) => { $(i).textContent = t; $(i).style.setProperty('--w', w); }, H = '#2f9e5b', M = '#cf3a14', A = '#8a9a90';

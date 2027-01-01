@@ -15,18 +15,18 @@
 <meta name="theme-color" content="#0c1813">
 <link rel="icon" href="../ikon-48.png"><link rel="apple-touch-icon" href="../ikon-180.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="../font/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../gaya.css?76819475">
+<link rel="stylesheet" href="../gaya.css?8a888fdd">
 </head>
 <body>
 <header>
   <a class="merek" href="../"><img src="../ikon-96.png" alt="" width="38" height="38">Primitive Survival World</a>
-  <nav aria-label="Menu utama"><a href="../">Forum</a><a href="../panduan/">Panduan</a><a href="../event/">Event</a><a href="../status/" aria-current=page>Status</a><a href="../#android" data-apk-tombol>Unduh</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
+  <nav aria-label="Menu utama"><a href="../"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5"/></svg>Forum</a><a href="../panduan/"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/></svg>Panduan</a><a href="../event/"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5c5-3 8 3 14 0v9c-6 3-9-3-14 0"/></svg>Event</a><a href="../status/" aria-current=page><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Status</a><a href="../#android" data-apk-tombol><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Unduh</a><a class="tombol utama" href="../main/" data-main>Main</a></nav>
 </header>
 <main>
-<div class="forum"><div><p class="jalur"><a href="../">Forum</a></p><h1 id="s-judul">Status game</h1><p class="saat" id="s-isi">Memeriksa keadaan game.</p>
-<section><h2>Sekarang</h2><ul class="kotak cek"><li>Game di browser <strong id="c-web">Memeriksa</strong></li><li>Server multiplayer <strong id="c-net">Memeriksa</strong></li><li>Aplikasi Android <strong id="c-apk">Memeriksa</strong></li></ul></section>
-<section id="versi"><h2>Riwayat versi</h2><div class="topik" id="s-versi"></div></section></div>
-<aside><section><h2>Jadwal maintenance</h2><div class="kotak isi" id="s-rawat"></div></section><section><h2>Masalah yang diketahui</h2><div class="kotak isi"><ul id="s-masalah"></ul></div></section></aside></div>
+<div class="forum"><div><p class="jalur"><a href="../">Forum</a></p><h1 id="s-judul"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Status game</h1><p class="saat" id="s-isi">Memeriksa keadaan game.</p>
+<section><h2><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Sekarang</h2><ul class="kotak cek"><li>Game di browser <strong id="c-web">Memeriksa</strong></li><li>Server multiplayer <strong id="c-net">Memeriksa</strong></li><li>Aplikasi Android <strong id="c-apk">Memeriksa</strong></li></ul></section>
+<section id="versi"><h2><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4 12a8 8 0 1 0 3-6.200M7 2v4h4"/></svg>Riwayat versi</h2><div class="topik" id="s-versi"></div></section></div>
+<aside><section><h2><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 0 1 5-4l-2.500 2.500 2 2L21 5a4 4 0 0 1-5 5l-8 9-3-3z"/></svg>Jadwal maintenance</h2><div class="kotak isi" id="s-rawat"></div></section><section><h2><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg>Masalah yang diketahui</h2><div class="kotak isi"><ul id="s-masalah"></ul></div></section></aside></div>
 </main>
 <footer>
   <p>Primitive Survival World, game bertahan hidup 3D di galurlegend.online. Musik dan suaranya dibuat langsung di browser. Model tubuh dari MakeHuman, gerak dari CMU Motion Capture Database, mesin 3D Three.js.</p>
@@ -38,7 +38,7 @@
 <script>
 {
   const $ = i => document.getElementById(i);
-  if (tutup) { $('s-judul').textContent = 'Sedang maintenance'; $('s-isi').textContent = `${tutup.isi ? tutup.isi + ' ' : ''}Game dibuka lagi ${tgl(waktu(tutup.selesai))}.`; }
+  if (tutup) { $('s-judul').lastChild.textContent = 'Sedang maintenance'; $('s-isi').textContent = `${tutup.isi ? tutup.isi + ' ' : ''}Game dibuka lagi ${tgl(waktu(tutup.selesai))}.`; }
   const R = INFO.maintenance.filter(m => tahap(m) !== 'lewat').sort(urut);
   $('s-rawat').innerHTML = R.length ? R.map(m => `<div><h3>${esc(m.judul)}</h3><p><b>${tgl(waktu(m.mulai))}</b> sampai <b>${tgl(waktu(m.selesai))}</b></p><p>${esc(m.isi)} ${m.tutup ? 'Game ditutup selama maintenance.' : 'Game tetap bisa dimainkan.'}</p></div>`).join('') : '<p>Tidak ada maintenance yang dijadwalkan.</p>';
   $('s-versi').innerHTML = INFO.riwayat.map((v, i) => `<details${i ? '' : ' open'}><summary><span><b>Versi ${esc(v.versi)}</b><small>${hari(v.tanggal)}</small></span></summary><div class="isi"><ul>${v.isi.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></details>`).join('');

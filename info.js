@@ -46,6 +46,6 @@ const INFO = {
 
 /* Jangan diubah. Halaman yang masih tersimpan di browser pengunjung tetap memakai tampilan terbaru. */
 {
-  const gaya = '76819475', l = document.querySelector('link[href*="gaya.css"]');
+  const gaya = '8a888fdd', l = document.querySelector('link[href*="gaya.css"]');
   if (l && !l.href.endsWith(gaya)) l.href = l.href.split('?')[0] + '?' + gaya;
 }

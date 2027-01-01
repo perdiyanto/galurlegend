@@ -27,3 +27,34 @@ const tutup = INFO.maintenance.find(m => m.tutup && tahap(m) === 'kini');
   for (const b of document.querySelectorAll('[data-apk-tombol]')) b.hidden = !INFO.apk;
   for (const b of document.querySelectorAll('[data-versi]')) b.textContent = INFO.versi;
 }
+// Tombol Main membuka game di atas halaman ini, langsung layar penuh. Pindah halaman biasa akan membatalkan layar penuh.
+const Main = {
+  layar: Layar, bingkai: null,
+  buka() {
+    if (this.bingkai) return;
+    const alamat = new URL(akar + 'main/', location.href).href, f = this.bingkai = document.createElement('iframe');
+    this.y = scrollY; f.id = 'game'; f.title = 'Primitive Survival World'; f.allow = 'fullscreen; autoplay; gamepad; screen-wake-lock'; f.src = alamat;
+    f.addEventListener('load', () => { this.tepi(); f.contentWindow.focus(); });
+    this.vp = document.querySelector('meta[name=viewport]'); this.vpLama = this.vp.content; this.vp.content += ', viewport-fit=cover';
+    for (const v of document.querySelectorAll('video')) v.pause();
+    document.documentElement.classList.add('bermain'); document.body.append(f);
+    Layar.masuk(); history.pushState({ main: 1 }, '', alamat);
+  },
+  /** Jarak aman dari lubang kamera diteruskan ke game, karena bingkai tidak selalu menerimanya. */
+  tepi() {
+    const r = this.bingkai?.contentDocument?.documentElement; if (!r) return;
+    const p = document.createElement('div'); p.id = 'ukur'; p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.append(p);
+    const c = getComputedStyle(p); for (const [k, v] of [['--st', c.paddingTop], ['--sr', c.paddingRight], ['--sb', c.paddingBottom], ['--sl', c.paddingLeft]]) r.style.setProperty(k, v); p.remove();
+  },
+  tutup() { if (this.bingkai) history.back(); },
+  lepas() {
+    const f = this.bingkai; if (!f) return; this.bingkai = null;
+    try { f.contentWindow.__pswPause?.(); } catch { /* game belum siap */ }
+    f.remove(); Layar.keluar(); this.vp.content = this.vpLama; document.documentElement.classList.remove('bermain'); scrollTo({ top: this.y, behavior: 'instant' });
+    for (const b of document.querySelectorAll('[data-main=besar]')) if (!tutup && Object.keys(localStorage).some(k => k.startsWith('psw.character'))) b.textContent = 'Lanjutkan bermain';
+  }
+};
+window.Main = Main;
+addEventListener('popstate', () => { if (location.pathname.endsWith('/main/')) Main.buka(); else Main.lepas(); });
+for (const e of ['resize', 'orientationchange']) addEventListener(e, () => setTimeout(() => Main.tepi(), 300));
+if (!tutup) document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.href !== new URL(akar + 'main/', location.href).href) return; e.preventDefault(); Main.buka(); });

@@ -11,7 +11,7 @@ const INFO = {
   kontak: '',
 
   /* Kode statistik GoatCounter, yaitu bagian depan alamatnya: 'contoh' untuk contoh.goatcounter.com. Kosong = tidak menghitung apa pun. */
-  statistik: '',
+  statistik: 'erdiyan',
 
   /* Berkas APK, contoh 'unduh/PrimitiveSurvivalWorld-1.0.0.apk'. Kosong = tombol unduh disembunyikan. */
   apk: 'unduh/PrimitiveSurvivalWorld-1.0.7.apk',

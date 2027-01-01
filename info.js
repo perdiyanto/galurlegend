@@ -43,3 +43,9 @@ const INFO = {
     { versi: '1.0.0', tanggal: '2027-01-01', isi: ['Primitive Survival World bisa dimainkan di galurlegend.online', 'Waktu muat lebih singkat', 'Cadangan simpanan otomatis, serta simpan dan muat dari berkas di Pengaturan', 'Mode grafis Rendah, Sedang, dan Tinggi, ditambah pilihan batas FPS'] }
   ]
 };
+
+/* Jangan diubah. Halaman yang masih tersimpan di browser pengunjung tetap memakai tampilan terbaru. */
+{
+  const gaya = '76819475', l = document.querySelector('link[href*="gaya.css"]');
+  if (l && !l.href.endsWith(gaya)) l.href = l.href.split('?')[0] + '?' + gaya;
+}

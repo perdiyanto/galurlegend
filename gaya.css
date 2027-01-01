@@ -81,3 +81,8 @@ footer{border-top:1px solid var(--garis);color:var(--redup);padding:28px var(--s
 #game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0c1813;z-index:99}.bermain,.bermain body{overflow:hidden;background:#0c1813}.bermain body>:not(#game):not(#ukur){display:none!important}
 
 @media(min-width:901px){.depan>img{left:auto;right:0;width:72%;object-position:50% 52%}.depan{background:var(--dasar)}.depan::after{background:linear-gradient(90deg,#0c1813 28%,#0c181390 42%,#0c181300 60%),linear-gradient(0deg,#0c1813,#0c181300 30%)}.depan .kata{align-self:center;padding-top:26px;width:calc(var(--sisi) + 560px);padding-right:0}.kata h1{max-width:11em}.kata p{max-width:25em}}
+
+/* HP dan tablet: tombol Main di baris atas, menu merata di bawahnya */
+@media(max-width:900px){header{position:relative;gap:8px}nav{margin-inline:-10px;width:calc(100% + 20px);gap:8px;justify-content:flex-start}nav a{padding:10px}nav .tombol{position:absolute;right:var(--sisi);top:8px;margin:0;padding:0 22px}.merek{min-height:44px;padding-right:100px}}
+@media(max-width:600px){nav{justify-content:space-between;gap:0}nav a{padding:10px}nav .tombol{padding:0 20px}}
+@media(max-width:350px){.merek{font-size:1.05rem;gap:7px;padding-right:84px}.merek img{width:32px;height:32px}nav a{padding:10px 6px;font-size:.95rem}nav .tombol{padding:0 15px}}
